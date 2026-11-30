@@ -214,7 +214,10 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
       label: e.kind === "deposit" ? "Deposit" : `Installment ${seq} of ${total}`,
       due_date: e.due ? e.due.slice(0, 10) : null,
       payment_method: child?.payment_method_title || null,
-      amount: e.amount,
+      // Use the child order's real total — that's what WooCommerce actually charges.
+      // The AWCDP schedule's `total` is only the plugin's estimate and runs $6–$19
+      // high on orders with shipping, which made Stripe payment links overcharge.
+      amount: child && child.total != null && child.total !== "" ? num(child.total) : e.amount,
       currency: order.currency || "CAD",
       status: finalStatus,
     };
