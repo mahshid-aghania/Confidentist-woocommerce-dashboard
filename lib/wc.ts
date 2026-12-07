@@ -1,9 +1,9 @@
-// WooCommerce REST client for confidentist.ca.
+// WooCommerce REST client. The store lives at old.confidentist.ca (www.confidentist.ca is now the new Vercel site).
 // Two host quirks are handled here:
 //  1. ModSecurity/WAF returns 406 for non-browser user-agents  -> send a browser UA.
 //  2. The server strips the Authorization header               -> pass keys as query string.
 
-const BASE = process.env.WC_STORE_URL || "https://www.confidentist.ca";
+const BASE = process.env.WC_STORE_URL || "https://old.confidentist.ca";
 const CK = process.env.WC_CONSUMER_KEY || "";
 const CS = process.env.WC_CONSUMER_SECRET || "";
 const UA =

@@ -237,6 +237,7 @@ export default function WcOrdersClient(props: Props) {
             <SortableTh col="order" label="Order" />
             <th className="wcx-col-eye"></th>
             <SortableTh col="date" label="Date" />
+            <th>Courses</th>
             <th>Status</th>
             <SortableTh col="total" label="Total" align="right" />
             <th className="wcx-col-money">Paid</th>
@@ -249,7 +250,7 @@ export default function WcOrdersClient(props: Props) {
         <tbody>
           {orders.length === 0 && (
             <tr>
-              <td colSpan={11}><div className="wcx-empty">No orders found.</div></td>
+              <td colSpan={12}><div className="wcx-empty">No orders found.</div></td>
             </tr>
           )}
           {orders.map((o) => (
@@ -258,18 +259,27 @@ export default function WcOrdersClient(props: Props) {
                 <input type="checkbox" className="wcx-check" checked={selected.has(o.id)} onChange={() => toggleOne(o.id)} aria-label={`Select order ${o.number}`} />
               </td>
               <td>
-                <a className="wcx-order-link" href={`/wc-orders/${o.id}`}>
+                <a className="wcx-order-link" href={o.href || `/wc-orders/${o.id}`}>
                   #{o.number} {o.customerName}
                 </a>
               </td>
               <td className="wcx-col-eye">
-                <button className="wcx-eye" onClick={() => setPreview(o.id)} aria-label={`Preview order ${o.number}`}>
-                  <EyeIcon />
-                </button>
+                {!o.href && (
+                  <button className="wcx-eye" onClick={() => setPreview(o.id)} aria-label={`Preview order ${o.number}`}>
+                    <EyeIcon />
+                  </button>
+                )}
               </td>
               <td style={{ color: "#50575e" }}>{o.dateLabel}</td>
+              <td className="wcx-courses">
+                {o.courses.length ? o.courses.map((c, i) => <div key={i}>{c}</div>) : <span className="wcx-dash">—</span>}
+              </td>
               <td>
-                {installments[o.number]?.status === "paid" || o.status === "completed" ? (
+                {installments[o.number] && installments[o.number].remaining > 0.005 ? (
+                  <span className="wcx-badge" style={{ background: "#FEF3C7", color: "#92400E" }}>
+                    Partially paid
+                  </span>
+                ) : installments[o.number]?.status === "paid" || o.status === "completed" ? (
                   <span className="wcx-badge" style={{ background: "#ECFDF3", color: "#067647" }}>
                     Paid in full
                   </span>
@@ -294,6 +304,17 @@ export default function WcOrdersClient(props: Props) {
               {(() => {
                 const s = installments[o.number];
                 if (!s) {
+                  // Single payment: paid in full once the order is completed/processing.
+                  const settled = ["completed", "processing"].includes(o.status);
+                  if (settled) {
+                    return (
+                      <>
+                        <td className="wcx-col-money">{formatMoney(o.net)}</td>
+                        <td className="wcx-col-money" style={{ color: "#067647" }}>$0.00</td>
+                        <td className="wcx-col-nextdue"><span className="wcx-plan-sub">Single payment</span></td>
+                      </>
+                    );
+                  }
                   return (
                     <>
                       <td className="wcx-col-money"><span className="wcx-dash">—</span></td>

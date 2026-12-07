@@ -331,3 +331,7 @@
   text-align: left; padding: 8px 10px; border-bottom: 1px solid #dcdcde; font-size: 13px;
 }
 .wcx-mini-table th { color: #50575e; font-weight: 600; }
+
+/* Courses registered on the order */
+.wcx .wcx-courses { max-width: 260px; font-size: 12px; line-height: 1.35; color: #2c3338; }
+.wcx .wcx-courses > div + div { margin-top: 2px; }

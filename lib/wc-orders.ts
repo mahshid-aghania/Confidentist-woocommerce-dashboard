@@ -7,6 +7,7 @@
 // the real WooCommerce REST response.
 
 import { wcListWithMeta } from "./wc";
+import { fetchSiteOrders } from "./site-orders";
 
 export type OrderRow = {
   id: number;
@@ -25,6 +26,8 @@ export type OrderRow = {
   hasRefund: boolean;
   exportStatus: string | null; // null => render centered dash
   origin: string;
+  courses: string[]; // product names on the order (what the student registered for)
+  href?: string; // set for new-website orders, which open their Supabase order page
 };
 
 const MONTHS = [
@@ -97,6 +100,14 @@ function originLabel(meta: Map<string, any>): string {
   }
 }
 
+// WooCommerce returns product names HTML-encoded ("Comprehensive &#8211; August").
+function decodeEntities(s: string): string {
+  const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—" };
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e: string) =>
+    e[0] === "#" ? String.fromCodePoint(parseInt(e[1] === "x" || e[1] === "X" ? e.slice(2) : e.slice(1), e[1] === "x" || e[1] === "X" ? 16 : 10)) : named[e.toLowerCase()] ?? m,
+  );
+}
+
 export function mapOrder(o: any): OrderRow {
   const meta = new Map<string, any>();
   for (const m of o.meta_data || []) meta.set(m.key, m.value);
@@ -130,6 +141,7 @@ export function mapOrder(o: any): OrderRow {
     // the meta have never been exported -> render a dash (matches the admin).
     exportStatus: String(meta.get("wf_order_exported_status") || "") === "1" ? "Exported" : null,
     origin: originLabel(meta),
+    courses: (o.line_items || []).map((li: any) => decodeEntities(String(li.name || ""))).filter(Boolean),
   };
 }
 
@@ -146,7 +158,7 @@ export type OrdersQuery = {
 };
 
 const FIELDS =
-  "id,number,status,date_created,date_created_gmt,total,currency,refunds,billing,customer_id,meta_data";
+  "id,number,status,date_created,date_created_gmt,total,currency,refunds,billing,customer_id,meta_data,line_items";
 
 function baseParams(q: OrdersQuery): Record<string, string | number> {
   const p: Record<string, string | number> = {
@@ -173,14 +185,24 @@ export async function fetchOrdersPage(
   const order = q.order || "desc";
 
   if (REST_SORTABLE.has(orderby)) {
-    const { data, total, totalPages } = await wcListWithMeta("orders", {
-      ...baseParams(q),
-      per_page: perPage,
-      page,
-      orderby,
-      order,
-    });
-    return { orders: data.map(mapOrder), total, totalPages, scanned: false };
+    // New-website orders live only in Supabase; merge them into WooCommerce's date order.
+    let site: OrderRow[] = [];
+    try {
+      site = await fetchSiteOrders(q);
+    } catch {
+      site = [];
+    }
+    if (!site.length) {
+      const { data, total, totalPages } = await wcListWithMeta("orders", {
+        ...baseParams(q),
+        per_page: perPage,
+        page,
+        orderby,
+        order,
+      });
+      return { orders: data.map(mapOrder), total, totalPages, scanned: false };
+    }
+    return mergedPage(q, site, perPage, page, orderby as "date" | "id", order);
   }
 
   // total / export sort: pull the entire filtered dataset, sort, then slice.
@@ -195,6 +217,50 @@ export async function fetchOrdersPage(
   const totalPages = Math.max(1, Math.ceil(total / perPage));
   const start = (page - 1) * perPage;
   return { orders: all.slice(start, start + perPage), total, totalPages, scanned: true };
+}
+
+// One page of WooCommerce + website orders in date order. Each website order's place in
+// the combined list = its rank among website orders + the WooCommerce orders on its
+// "earlier in the list" side (one count-only request each); the WooCommerce rows for the
+// page are then fetched with an offset and the website rows slotted in between them.
+async function mergedPage(
+  q: OrdersQuery,
+  site: OrderRow[],
+  perPage: number,
+  page: number,
+  orderby: "date" | "id",
+  order: "asc" | "desc",
+): Promise<{ orders: OrderRow[]; total: number; totalPages: number; scanned: boolean }> {
+  const s = [...site].sort((a, b) => (a.dateISO < b.dateISO ? 1 : a.dateISO > b.dateISO ? -1 : 0)); // newest first
+  const counts = await Promise.all([
+    wcListWithMeta("orders", { ...baseParams(q), per_page: 1, page: 1 }),
+    ...s.map((r) => wcListWithMeta("orders", { ...baseParams(q), after: r.dateISO, per_page: 1, page: 1 })),
+  ]);
+  const wooTotal = counts[0].total;
+  const newer = counts.slice(1).map((c) => c.total); // WooCommerce orders newer than each website order
+  const desc = order === "desc";
+  const ranked = (desc ? s : [...s].reverse()).map((r, i) => {
+    const j = desc ? i : s.length - 1 - i;
+    return { row: r, pos: i + (desc ? newer[j] : wooTotal - newer[j]) };
+  });
+
+  const start = (page - 1) * perPage;
+  const before = ranked.filter((x) => x.pos < start).length;
+  const here = ranked.filter((x) => x.pos >= start && x.pos < start + perPage);
+  const wooNeed = Math.max(0, Math.min(perPage - here.length, wooTotal - (start - before)));
+  const woo = wooNeed
+    ? (await wcListWithMeta("orders", { ...baseParams(q), per_page: wooNeed, offset: start - before, orderby, order })).data.map(mapOrder)
+    : [];
+
+  const rows: OrderRow[] = [];
+  let w = 0;
+  for (let p = start; p < start + perPage; p++) {
+    const hit = here.find((x) => x.pos === p);
+    if (hit) rows.push(hit.row);
+    else if (w < woo.length) rows.push(woo[w++]);
+  }
+  const total = wooTotal + s.length;
+  return { orders: rows, total, totalPages: Math.max(1, Math.ceil(total / perPage)), scanned: false };
 }
 
 // Pull every order matching the current filters (used by CSV export and by
@@ -228,6 +294,11 @@ export async function fetchAllOrders(q: OrdersQuery): Promise<OrderRow[]> {
     }
     const results = await Promise.all(batch);
     for (const r of results) for (const o of r.data) rows.push(mapOrder(o));
+  }
+  try {
+    rows.push(...(await fetchSiteOrders(q))); // new-website orders (Supabase only)
+  } catch {
+    /* WooCommerce rows still export */
   }
   return rows;
 }
