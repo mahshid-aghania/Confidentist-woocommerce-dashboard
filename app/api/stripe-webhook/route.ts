@@ -14,6 +14,7 @@
 import { NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { reconcileForWebhook } from "@/lib/live-payments";
+import { notifyPaymentLinkPaid, emailConfigured } from "@/lib/notify-payment";
 
 export const runtime = "nodejs";        // need the raw body + node crypto
 export const dynamic = "force-dynamic";
@@ -90,7 +91,18 @@ export async function POST(req: Request) {
 
   try {
     const summary = await reconcileForWebhook(2);
-    return NextResponse.json({ ok: true, type, ...summary });
+    // Paid payment link → email the team (and the payer, for links with auto_receipt=yes).
+    // Runs after the dashboard is updated; an email failure must not make Stripe retry.
+    let emails: unknown = null;
+    if (type === "checkout.session.completed") {
+      try {
+        emails = await notifyPaymentLinkPaid(event.data?.object);
+      } catch (e: any) {
+        console.error("payment-link email failed", e?.message || e);
+        emails = { error: String(e?.message || e) };
+      }
+    }
+    return NextResponse.json({ ok: true, type, ...summary, emails });
   } catch (e: any) {
     // Return 500 so Stripe retries later; the live check on the page is the backstop.
     return NextResponse.json({ error: e?.message || "reconcile failed", type }, { status: 500 });
@@ -102,6 +114,7 @@ export async function GET() {
   return NextResponse.json({
     endpoint: "stripe-webhook",
     configured: !!SECRET,
+    emailConfigured: emailConfigured(),
     handles: [...HANDLED],
   });
 }
