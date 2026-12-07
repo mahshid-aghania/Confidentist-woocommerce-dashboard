@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { mergedInto, mergeGroupOf, mergedName } from "@/lib/merged-orders";
 import {
   ArrowLeft, CheckCircle2, XCircle, Clock, AlertTriangle, Ban,
   CreditCard, User, Mail, Phone, Receipt, GraduationCap, CalendarClock,
@@ -145,6 +147,8 @@ function Card({ title, icon: Icon, children, right }: {
 
 export default async function WcOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const folded = mergedInto(id);
+  if (folded) redirect(`/wc-orders/${folded.main}`);
 
   let o: any;
   try {
@@ -178,11 +182,21 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   // Prefer the WooCommerce AWCDP deposits/part-payments schedule — it is the
   // authoritative source for orders paid through that plugin and carries the tax
   // for each installment. Fall back to the ConfiDentist DB plan for other orders.
+  // WooCommerce never hears about payment-link payments, so a payment the dashboard DB
+  // has as paid (webhook, live Stripe check, staff fix, merged order) wins over Woo "pending".
+  const dbBySeq = new Map((plan?.installments ?? []).map((i: InstallmentRow) => [i.sequence, i]));
   const insts: UiInst[] = awcdp
-    ? awcdp.installments.map((i) => ({
-        sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
-        amount: i.amount, tax: i.tax, status: i.status, paidAt: i.paidAt, paymentLinkUrl: null,
-      }))
+    ? awcdp.installments.map((i) => {
+        const db = dbBySeq.get(i.sequence);
+        const dbPaid = db && db.status === "paid" && i.status !== "paid";
+        return {
+          sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
+          amount: i.amount, tax: i.tax,
+          status: dbPaid ? "paid" : i.status,
+          paidAt: dbPaid ? db!.paidAt : i.paidAt,
+          paymentLinkUrl: db?.paymentLinkUrl ?? null,
+        };
+      })
     : (plan?.installments ?? []).map((i: InstallmentRow) => ({
         sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
         amount: i.amount, tax: null, status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl,
@@ -209,6 +223,13 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   const reconciled = Math.abs(stripeCollected - paid) < 1;
 
   const courseName = o.line_items?.[0]?.name || plan?.customerName || "—";
+  const group = mergeGroupOf(row.number);
+  // Every payment of the plan settled (incl. link / merged payments) => paid in full,
+  // even when WooCommerce still says "Partially Paid".
+  const settled = hasPlan && activeInsts.length > 0 && activeInsts.every((i) => i.status === "paid");
+  const badge = settled
+    ? { label: "Paid in full", bg: "#ECFDF3", color: "#067647" }
+    : { label: row.statusLabel, bg: row.statusBg, color: row.statusColor };
   const subtotal = parseFloat(o.total || "0") - parseFloat(o.total_tax || "0") - parseFloat(o.shipping_total || "0") + parseFloat(o.discount_total || "0");
 
   return (
@@ -224,13 +245,18 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
             <div>
               <h1 className="font-bold flex items-center gap-3 flex-wrap" style={{ color: C.ink, fontSize: 26 }}>
                 Order #{row.number}
-                <span className="rounded-full font-semibold" style={{ background: row.statusBg, color: row.statusColor, fontSize: 14, padding: "5px 12px" }}>
-                  {row.statusLabel}
+                <span className="rounded-full font-semibold" style={{ background: badge.bg, color: badge.color, fontSize: 14, padding: "5px 12px" }}>
+                  {badge.label}
                 </span>
               </h1>
               <p className="mt-1.5" style={{ color: C.slate, fontSize: 15 }}>
-                {row.customerName}{row.customerId ? ` · Customer #${row.customerId}` : ""} · Registered {row.dateLabel}
+                {group ? mergedName(group) : row.customerName}{row.customerId ? ` · Customer #${row.customerId}` : ""} · Registered {row.dateLabel}
               </p>
+              {group && (
+                <p className="mt-2 rounded-lg px-3 py-2" style={{ background: "#EFF6FF", color: "#1E3A8A", fontSize: 13.5, maxWidth: 760 }}>
+                  🔗 Includes order{group.parts.length > 1 ? "s" : ""} {group.parts.map((n) => `#${n}`).join(", ")}. {group.summary}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -261,16 +287,23 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           <Card title="Student Information" icon={User}>
             <div className="px-5 py-4 space-y-3">
               <div>
-                <p className="font-semibold" style={{ color: C.ink, fontSize: 16 }}>{row.customerName}</p>
-                {row.customerId ? <p style={{ color: C.slate, fontSize: 13 }}>Customer ID #{row.customerId}</p> : null}
+                <p className="font-semibold" style={{ color: C.ink, fontSize: 16 }}>{group ? group.student : row.customerName}</p>
+                {group?.payer
+                  ? <p style={{ color: C.slate, fontSize: 13 }}>Paid by {group.payer}{row.customerId ? ` · Customer ID #${row.customerId}` : ""}</p>
+                  : row.customerId ? <p style={{ color: C.slate, fontSize: 13 }}>Customer ID #{row.customerId}</p> : null}
               </div>
               <div className="space-y-2">
-                <a href={`mailto:${b.email}`} className="flex items-center gap-2 font-medium" style={{ color: C.blue, fontSize: 14, minHeight: 32 }}>
-                  <Mail size={15} aria-hidden="true" /> {b.email || "—"}
-                </a>
-                <a href={`tel:${b.phone}`} className="flex items-center gap-2 font-medium" style={{ color: C.blue, fontSize: 14, minHeight: 32 }}>
-                  <Phone size={15} aria-hidden="true" /> {b.phone || "—"}
-                </a>
+                {[...new Set([group?.studentEmail, b.email].filter(Boolean) as string[])].map((em) => (
+                  <a key={em} href={`mailto:${em}`} className="flex items-center gap-2 font-medium" style={{ color: C.blue, fontSize: 14, minHeight: 32 }}>
+                    <Mail size={15} aria-hidden="true" /> {em}
+                  </a>
+                ))}
+                {[...new Set([group?.studentPhone, b.phone].filter(Boolean) as string[])].map((ph) => (
+                  <a key={ph} href={`tel:${ph}`} className="flex items-center gap-2 font-medium" style={{ color: C.blue, fontSize: 14, minHeight: 32 }}>
+                    <Phone size={15} aria-hidden="true" /> {ph}
+                  </a>
+                ))}
+                {!b.email && !group?.studentEmail && <span style={{ color: C.slate }}>—</span>}
               </div>
             </div>
           </Card>

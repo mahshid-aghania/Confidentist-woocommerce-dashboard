@@ -4,6 +4,7 @@ import { fetchOrdersPage, monthOptions, monthToRange, type OrdersQuery } from "@
 import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
 import WcOrdersClient from "./WcOrdersClient";
+import { mergedInto, mergeGroupOf, mergedName, MERGE_GROUPS } from "@/lib/merged-orders";
 import OverdueBanner from "./OverdueBanner";
 
 export const dynamic = "force-dynamic";
@@ -56,6 +57,19 @@ export default async function WcOrdersPage({
     result = await fetchOrdersPage(q);
   } catch (e: any) {
     error = e?.message || "Failed to load orders from WooCommerce.";
+  }
+
+  // Merged orders: hide the folded-in parts, show the student on the main order.
+  if (result) {
+    const before = result.orders.length;
+    result.orders = result.orders
+      .filter((o) => !mergedInto(o.number))
+      .map((o) => {
+        const g = mergeGroupOf(o.number);
+        return g ? { ...o, customerName: mergedName(g) } : o;
+      });
+    if (!month && !customerRaw) result.total = Math.max(0, result.total - MERGE_GROUPS.reduce((s, g) => s + g.parts.length, 0));
+    else result.total = Math.max(0, result.total - (before - result.orders.length));
   }
 
   // Live Stripe check runs AFTER the response is sent, so it never slows the page
