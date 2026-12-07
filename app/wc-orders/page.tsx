@@ -1,7 +1,7 @@
 import "./styles.css";
 import { after } from "next/server";
 import { fetchOrdersPage, monthOptions, monthToRange, type OrdersQuery } from "@/lib/wc-orders";
-import { getInstallmentSummaryByOrderNumbers, getReceivables, type InstallmentSummary, type Receivable } from "@/lib/db";
+import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
 import WcOrdersClient from "./WcOrdersClient";
 import OverdueBanner from "./OverdueBanner";
@@ -74,6 +74,20 @@ export default async function WcOrdersPage({
     }
   }
 
+  // Staff notes (withdrawn, postponed, refunded …) for the visible rows.
+  let notes: Record<string, string> = {};
+  if (result?.orders?.length) {
+    try {
+      const all = await getNotesByOrderNumbers(result.orders.map((o) => o.number));
+      for (const [n, list] of Object.entries(all)) {
+        const s = staffNote(list);
+        if (s) notes[n] = s.content;
+      }
+    } catch {
+      notes = {};
+    }
+  }
+
   // Month options are derived from the newest visible order (falls back to the
   // first page's top row); purely for the "All dates" dropdown.
   const newestISO = result?.orders?.[0]?.dateISO || "";
@@ -117,6 +131,7 @@ export default async function WcOrdersPage({
         months={months}
         scanned={result!.scanned}
         installments={installments}
+        notes={notes}
       />
     </>
   );

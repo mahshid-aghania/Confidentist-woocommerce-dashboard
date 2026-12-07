@@ -5,7 +5,8 @@ import {
   CreditCard, MapPin, Receipt, User, Phone, Mail,
 } from "lucide-react";
 import { type Transaction, type Order } from "@/lib/data";
-import { getOrderById } from "@/lib/db";
+import { getOrderById, getNotesByOrderNumbers } from "@/lib/db";
+import OrderNotes from "@/components/OrderNotes";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -60,6 +61,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   // Live cross-check against Stripe for this person.
   const stripeCharges = await chargesByEmail(order.email);
+  const orderNo = order.orderId.replace(/^#/, "");
+  const notes = (await getNotesByOrderNumbers([orderNo]).catch(() => ({} as Awaited<ReturnType<typeof getNotesByOrderNumbers>>)))[orderNo] || [];
   const stripeCollected = stripeCharges
     .filter((c) => c.paid && !c.refunded)
     .reduce((s, c) => s + c.amount, 0);
@@ -274,6 +277,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           )}
         </div>
       </div>
+
+      <OrderNotes notes={notes} />
 
       {/* Transaction history */}
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>

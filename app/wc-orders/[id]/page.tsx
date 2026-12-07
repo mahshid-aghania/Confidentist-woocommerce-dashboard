@@ -6,7 +6,8 @@ import {
 } from "lucide-react";
 import { getOrder } from "@/lib/wc";
 import { mapOrder } from "@/lib/wc-orders";
-import { getInstallmentDetailByOrderNumber, type InstallmentRow } from "@/lib/db";
+import { getInstallmentDetailByOrderNumber, getNotesByOrderNumbers, type InstallmentRow } from "@/lib/db";
+import OrderNotes from "@/components/OrderNotes";
 import { getAwcdpPlan } from "@/lib/awcdp";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
 import SendLinkDialog from "./SendLinkDialog";
@@ -166,11 +167,13 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   const today = torontoToday();
 
   // WooCommerce AWCDP schedule + Supabase plan + live Stripe reconciliation, in parallel.
-  const [plan, awcdp, stripeCharges] = await Promise.all([
+  const [plan, awcdp, stripeCharges, notesMap] = await Promise.all([
     getInstallmentDetailByOrderNumber(row.number).catch(() => null),
     getAwcdpPlan(o).catch(() => null),
     (b.email ? chargesByEmail(b.email) : Promise.resolve([])).catch(() => [] as StripeCharge[]),
+    getNotesByOrderNumbers([row.number]).catch(() => ({} as Awaited<ReturnType<typeof getNotesByOrderNumbers>>)),
   ]);
+  const notes = notesMap[row.number] || [];
 
   // Prefer the WooCommerce AWCDP deposits/part-payments schedule — it is the
   // authoritative source for orders paid through that plugin and carries the tax
@@ -320,6 +323,8 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
             </dl>
           </div>
         </Card>
+
+        <OrderNotes notes={notes} />
 
         {/* ── Installment schedule ── */}
         {hasPlan && (

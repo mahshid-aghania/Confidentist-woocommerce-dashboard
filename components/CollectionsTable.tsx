@@ -48,6 +48,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
       return (
         p.name.toLowerCase().includes(needle) ||
         p.email.toLowerCase().includes(needle) ||
+        (p.note || "").toLowerCase().includes(needle) ||
         p.orders.some((o) => o.includes(needle))
       );
     });
@@ -142,6 +143,11 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                           </span>
                         )}
                       </div>
+                      {p.note && (
+                        <p className="mt-1 text-xs font-medium px-2 py-1 rounded-md max-w-md line-clamp-2" title={p.note} style={{ background: "#FEF9C3", color: "#854D0E" }}>
+                          📝 {p.note}
+                        </p>
+                      )}
                       <p className="text-xs text-slate-500 mt-0.5 truncate">
                         {p.course} · Order{p.orders.length > 1 ? "s" : ""} {p.orders.map((o) => `#${o}`).join(", ")}
                       </p>

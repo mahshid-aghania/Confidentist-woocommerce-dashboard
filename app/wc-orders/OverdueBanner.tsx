@@ -85,6 +85,11 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
                   <td style={{ padding: "10px 16px" }}>
                     <div style={{ fontWeight: 600, color: "#0F1D3E" }}>{p.name}</div>
                     <div style={{ fontSize: 12, color: "#94A3B8" }}>{p.course || "—"}</div>
+                    {p.note && (
+                      <div title={p.note} style={{ marginTop: 4, fontSize: 12, fontWeight: 500, padding: "3px 8px", borderRadius: 6, background: "#FEF9C3", color: "#854D0E", maxWidth: 420, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+                        📝 {p.note}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: "10px 16px", textAlign: "right", fontWeight: 700, color: "#DC2626", whiteSpace: "nowrap" }}>
                     ${money(p.overdueAmount)}

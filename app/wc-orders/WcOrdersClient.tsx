@@ -18,6 +18,7 @@ type Props = {
   months: { value: string; label: string }[];
   scanned: boolean;
   installments: Record<string, InstallmentSummary>;
+  notes?: Record<string, string>;
 };
 
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -72,6 +73,7 @@ function EyeIcon() {
 export default function WcOrdersClient(props: Props) {
   const router = useRouter();
   const { orders, total, totalPages, page, orderby, order, month, customer, months, scanned, installments } = props;
+  const notes = props.notes || {};
 
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [pageInput, setPageInput] = useState(String(page));
@@ -262,6 +264,7 @@ export default function WcOrdersClient(props: Props) {
                 <a className="wcx-order-link" href={o.href || `/wc-orders/${o.id}`}>
                   #{o.number} {o.customerName}
                 </a>
+                {notes[o.number] && <div className="wcx-note" title={notes[o.number]}>📝 {notes[o.number]}</div>}
               </td>
               <td className="wcx-col-eye">
                 {!o.href && (
