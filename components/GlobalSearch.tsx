@@ -38,14 +38,31 @@ export default function GlobalSearch() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const r = await fetch(`/api/search?q=${encodeURIComponent(term)}`);
-        const d = await r.json();
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 20000);
+        const r = await fetch(`/api/search?q=${encodeURIComponent(term)}`, {
+          credentials: "same-origin",
+          headers: { "x-dashboard-fetch": "1" },
+          signal: ctl.signal,
+        });
+        clearTimeout(timer);
         if (id !== seq.current) return; // a newer search is running
+        if (r.status === 401) {
+          setHits([]);
+          setError("Your login has expired — reload the page (⌘R) and sign in again.");
+          return;
+        }
+        const d = await r.json().catch(() => null);
+        if (!r.ok || !d) {
+          setHits([]);
+          setError(`Search failed (server error ${r.status}${d?.error ? ": " + d.error : ""}).`);
+          return;
+        }
         setHits(d.hits || []);
-        setError(d.error ? "Search failed — try again." : "");
+        setError("");
         setActive(0);
-      } catch {
-        if (id === seq.current) setError("Search failed — check your connection.");
+      } catch (e: any) {
+        if (id === seq.current) setError(e?.name === "AbortError" ? "Search took too long — try again." : "Search failed — check your connection.");
       } finally {
         if (id === seq.current) setLoading(false);
       }
