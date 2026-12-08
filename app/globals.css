@@ -20,10 +20,10 @@
   --color-gold-500: #F59E0B;
   --color-gold-100: #FEF3C7;
 
-  --color-sidebar: #0F1D3E;
-  --color-sidebar-hover: #1B2E5E;
-  --color-sidebar-text: #94A3B8;
-  --color-sidebar-active: #4C6EC4;
+  --color-sidebar: #09090B;
+  --color-sidebar-hover: #18181B;
+  --color-sidebar-text: #A1A1AA;
+  --color-sidebar-active: #FAFAFA;
 
   --font-sans: "Inter", system-ui, sans-serif;
 }
