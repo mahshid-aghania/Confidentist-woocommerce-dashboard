@@ -4,7 +4,7 @@
 // WooCommerce, so these rows are merged in from here to show every order in one list.
 
 import { supaSelect } from "./supa";
-import type { OrderRow, OrdersQuery } from "./wc-orders";
+import { statusInfo, type OrderRow, type OrdersQuery } from "./wc-orders";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -87,4 +87,62 @@ export async function fetchSiteOrders(q: OrdersQuery): Promise<OrderRow[]> {
     .filter((r) => !q.before || r.dateISO < q.before)
     .filter((r) => !term || `${r.number} ${r.customerName} ${r.email}`.toLowerCase().includes(term))
     .map(({ email, ...r }) => r);
+}
+
+// Rows for the WC Orders list built from Supabase alone (used for searches, so a search
+// never depends on the old WooCommerce store answering). Works for WooCommerce orders
+// copied into Supabase and for new-website orders, in the order of `numbers`.
+export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promise<OrderRow[]> {
+  const uniq = [...new Set(numbers.filter(Boolean))];
+  if (!uniq.length) return [];
+  const rows: any[] = [];
+  for (let i = 0; i < uniq.length; i += 80) {
+    rows.push(...((await supaSelect("orders", {
+      select: "id,order_number,wc_order_id,status,total_amount,currency,date_created,created_via,raw->>original_wc_status,order_addresses(type,first_name,last_name,email),order_line_items(name),customers(first_name,last_name,email)",
+      order_number: `in.(${uniq.slice(i, i + 80).join(",")})`,
+    })) || []));
+  }
+  const byNumber = new Map<string, any>();
+  for (const o of rows) {
+    const n = String(o.order_number);
+    // a number can exist twice (website order that reused a WooCommerce number): prefer WooCommerce
+    if (!byNumber.has(n) || !o.created_via) byNumber.set(n, o);
+  }
+  const out: OrderRow[] = [];
+  for (const n of uniq) {
+    const o = byNumber.get(n);
+    if (!o) continue;
+    const site = !!o.created_via && /-/.test(String(o.created_via));
+    const addr = (o.order_addresses || []).find((a: any) => a.type === "billing");
+    const bill = addr && (addr.first_name || addr.last_name) ? addr : o.customers || addr || {};
+    const iso = torontoISO(o.date_created);
+    const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const wcStatus = site ? o.status : o.original_wc_status || o.status;
+    const si = site ? STATUS[wcStatus] || statusInfo(wcStatus) : statusInfo(wcStatus);
+    const total = Number(o.total_amount) || 0;
+    const wc = Number(o.wc_order_id) || 0;
+    out.push({
+      id: site ? (wc > 1_000_000 ? wc : 9_000_000_000_000 + (Number(o.order_number) || wc)) : wc,
+      number: n,
+      customerName: `${bill.first_name || ""} ${bill.last_name || ""}`.trim(),
+      customerId: 0,
+      status: wcStatus,
+      statusLabel: si.label,
+      statusBg: si.bg,
+      statusColor: si.color,
+      dateISO: iso,
+      dateLabel: m ? `${MONTHS[parseInt(m[2], 10) - 1]} ${parseInt(m[3], 10)}, ${m[1]}` : "",
+      currency: o.currency || "CAD",
+      total,
+      net: total,
+      hasRefund: wcStatus === "refunded",
+      exportStatus: null,
+      origin: site ? originLabel(o.created_via || "") : "WooCommerce",
+      courses: (o.order_line_items || []).map((li: any) => String(li.name || "")).filter(Boolean),
+      ...(site ? { href: `/orders/${o.id}` } : {}),
+    });
+  }
+  return out
+    .filter((r) => !q.after || r.dateISO >= q.after)
+    .filter((r) => !q.before || r.dateISO < q.before);
 }

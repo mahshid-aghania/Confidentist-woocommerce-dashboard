@@ -54,7 +54,7 @@ function titleCase(s: string): string {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function statusInfo(status: string) {
+export function statusInfo(status: string) {
   return STATUS[status] || { label: titleCase(status), bg: "#e5e5e5", color: "#2c3338" };
 }
 
