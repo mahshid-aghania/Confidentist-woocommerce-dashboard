@@ -7,6 +7,7 @@ import {
   RotateCcw, ExternalLink, Wallet,
 } from "lucide-react";
 import { getOrder } from "@/lib/wc";
+import { supaSelect } from "@/lib/supa";
 import { mapOrder } from "@/lib/wc-orders";
 import { getInstallmentDetailByOrderNumber, getNotesByOrderNumbers, type InstallmentRow } from "@/lib/db";
 import OrderNotes from "@/components/OrderNotes";
@@ -151,9 +152,24 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   if (folded) redirect(`/wc-orders/${folded.main}`);
 
   let o: any;
+  let loadError: any = null;
   try {
     o = await getOrder(id);
   } catch (e: any) {
+    loadError = e;
+  }
+  if (loadError || !o?.id) {
+    // The old store sometimes doesn't answer the live dashboard: open the dashboard's own
+    // copy of the order (Supabase) instead of an error page.
+    const copy: any[] = await supaSelect("orders", {
+      select: "id",
+      or: `(wc_order_id.eq.${Number(id) || 0},order_number.eq.${String(id).replace(/[^0-9A-Za-z-]/g, "")})`,
+      limit: "1",
+    }).catch(() => []);
+    if (copy?.[0]?.id) redirect(`/orders/${copy[0].id}`);
+  }
+  if (loadError || !o?.id) {
+    const e = loadError || new Error("The store returned no order.");
     return (
       <div style={{ padding: 24, maxWidth: 1120, margin: "0 auto" }}>
         <div className="rounded-xl p-5" style={{ background: "#FEF3F2", border: "1px solid #FECDCA", color: "#B42318" }}>

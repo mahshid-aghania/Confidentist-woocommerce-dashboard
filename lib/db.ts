@@ -101,11 +101,13 @@ function mapOrder(o: Row): Order {
   // a completed/processing order with none is paid in full.
   const paidInFull = insts.length === 0 && (o.status === "completed" || o.status === "processing");
   // (Synced WooCommerce orders without a plan carry raw.payments = 0, so check this first.)
+  // The payment rows are kept current (Stripe links mark them paid); raw.payments is a
+  // summary from the last WooCommerce sync and goes stale, so it is only a fallback.
   const paidAmount = paidInFull
     ? num(o.total_amount)
-    : o.raw?.payments?.amount_paid_to_date != null
-      ? num(o.raw.payments.amount_paid_to_date)
-      : paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0);
+    : insts.length
+      ? paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0)
+      : num(o.raw?.payments?.amount_paid_to_date);
 
   const hasPlan = insts.length > 1;
   // Website plan orders store only the first payment as total_amount; the plan's

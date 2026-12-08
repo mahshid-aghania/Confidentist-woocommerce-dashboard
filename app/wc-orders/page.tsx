@@ -1,7 +1,7 @@
 import "./styles.css";
 import { after } from "next/server";
-import { fetchOrdersPage, monthOptions, monthToRange, type OrdersQuery } from "@/lib/wc-orders";
-import { dbOrderRows } from "@/lib/site-orders";
+import { monthOptions, monthToRange, type OrdersQuery } from "@/lib/wc-orders";
+import { dbOrderRows, fetchDbOrdersPage } from "@/lib/site-orders";
 import { searchOrders } from "@/lib/search";
 import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
@@ -70,7 +70,7 @@ export default async function WcOrdersPage({
         scanned: false,
       };
     } else {
-      result = await fetchOrdersPage(q);
+      result = await fetchDbOrdersPage(q);
     }
   } catch (e: any) {
     error = e?.message || "Failed to load orders from WooCommerce.";
