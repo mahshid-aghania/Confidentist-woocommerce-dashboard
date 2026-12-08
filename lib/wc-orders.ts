@@ -8,7 +8,7 @@
 
 import { wcListWithMeta } from "./wc";
 import { fetchSiteOrders } from "./site-orders";
-import { taxFactsFromWoo, type TaxFacts } from "./order-tax";
+import { taxFactsFromWoo, correctedFacts, type TaxFacts } from "./order-tax";
 
 export type OrderRow = {
   id: number;
@@ -146,7 +146,7 @@ export function mapOrder(o: any): OrderRow {
     exportStatus: String(meta.get("wf_order_exported_status") || "") === "1" ? "Exported" : null,
     origin: originLabel(meta),
     courses: (o.line_items || []).map((li: any) => decodeEntities(String(li.name || ""))).filter(Boolean),
-    ...taxCols(taxFactsFromWoo(o)),
+    ...taxCols(correctedFacts(String(o.number ?? o.id), taxFactsFromWoo(o))),
   };
 }
 

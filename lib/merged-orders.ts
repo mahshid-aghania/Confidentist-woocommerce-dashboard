@@ -31,6 +31,12 @@ export const MERGE_GROUPS: MergeGroup[] = [
     summary:
       "Registered twice by mistake: order #57913 (installment plan) was refunded except $88.69 and its payments cancelled; the course was paid in full ($5,061.45) on this order. Settled, nothing owed.",
   },
+  {
+    main: "56936",
+    parts: ["58634"],
+    summary:
+      "One AFK Comprehensive Feb 2027 registration for Riya Bhardwaj (Alberta, GST 5%): deposit + installments 2–3 paid on this order, the balance (installments 4–5, $872.63 each) paid on order #58634. $4,986.46 paid in full. Shipping $75 paid on order #56951.",
+  },
 ];
 
 // Orders kept in WooCommerce but hidden from the dashboard's order list

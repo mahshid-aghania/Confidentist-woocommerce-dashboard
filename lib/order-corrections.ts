@@ -1,0 +1,58 @@
+// Staff-verified corrections for orders whose WooCommerce figures don't match what the
+// student was really charged (checked payment by payment against Stripe).
+//
+// WooCommerce keeps the original plan (e.g. 13% HST for a student who is really in
+// Alberta and was charged 5% GST), and the WooCommerce → Supabase sync copies those
+// figures back on every run. So the verified figures live here: the order pages, the
+// orders list and the sync all apply them, and a re-sync never undoes a fix.
+
+export type PaymentCorrection = {
+  amount: number;      // what Stripe actually charged for this payment
+  tax: number;         // sales tax inside that amount
+  paidAt?: string;     // YYYY-MM-DD, when the payment was made
+  paidVia?: string;    // order number the payment was collected on, when not this order
+};
+
+export type OrderCorrection = {
+  total?: number;                        // what the order really costs (sum of real payments)
+  tax?: { rate: number; label: string; totalTax: number };
+  payments?: Record<number, PaymentCorrection>; // by installment sequence (1 = deposit)
+  note: string;                          // why, shown on the order page
+};
+
+export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
+  // Riya Bhardwaj (Edmonton, AB). Course order 56936 was set up with 13% HST, but every
+  // payment was charged with 5% GST. Installments 4–5 were replaced by order 58634.
+  "56936": {
+    total: 4986.46,
+    tax: { rate: 0.05, label: "GST (5%)", totalTax: 237.44 },
+    payments: {
+      1: { amount: 1495.94, tax: 71.24, paidAt: "2026-06-07" },
+      2: { amount: 872.63, tax: 41.55, paidAt: "2026-07-09" },
+      3: { amount: 872.63, tax: 41.55, paidAt: "2026-08-08" },
+      4: { amount: 872.63, tax: 41.55, paidAt: "2026-09-09", paidVia: "58634" },
+      5: { amount: 872.63, tax: 41.55, paidAt: "2026-10-06", paidVia: "58634" },
+    },
+    note: "Verified against Stripe (Dec 8, 2026): AFK Comprehensive $4,749.02 + GST 5% $237.44 = $4,986.46, paid in full. Installments 4–5 were paid on order #58634. Shipping ($75) was paid separately on order #56951.",
+  },
+  "58634": {
+    total: 1745.26,
+    tax: { rate: 0.05, label: "GST (5%)", totalTax: 83.10 },
+    payments: {
+      1: { amount: 872.63, tax: 41.55, paidAt: "2026-09-09" },
+      2: { amount: 872.63, tax: 41.55, paidAt: "2026-10-06" },
+    },
+    note: "Balance of Riya Bhardwaj's course order #56936 (its installments 4–5), charged with GST 5%.",
+  },
+  // Simrat Sibia (Edmonton, AB): the total was right, the split between the two payments wasn't.
+  "58539": {
+    payments: {
+      1: { amount: 1471.50, tax: 66.50, paidAt: "2026-08-27" },
+      2: { amount: 977.55, tax: 46.55, paidAt: "2026-09-30" },
+    },
+    note: "Verified against Stripe (Dec 8, 2026): deposit $1,471.50 + installment $977.55 = $2,449.05, paid in full.",
+  },
+};
+
+export const correctionFor = (orderNumber: string | number): OrderCorrection | null =>
+  ORDER_CORRECTIONS[String(orderNumber)] || null;

@@ -4,7 +4,8 @@ import { supaSelect } from "@/lib/supa";
 import type {
   Order, Student, Course, MonthlyRevenue, Address, Transaction, InstallmentPlan,
 } from "@/lib/data";
-import { taxFactsFromDb, paymentTax, recordedTax } from "@/lib/order-tax";
+import { taxFactsFromDb, paymentTax, recordedTax, correctedFacts } from "@/lib/order-tax";
+import { correctionFor } from "@/lib/order-corrections";
 
 const num = (v: any) => (v == null || v === "" ? 0 : Number(v));
 
@@ -89,6 +90,19 @@ const ORDER_SELECT =
 type Row = any;
 
 function mapOrder(o: Row): Order {
+  const corr = correctionFor(o.order_number);
+  if (corr?.payments) {
+    // Staff-verified amounts (lib/order-corrections) win over the synced WooCommerce plan.
+    o = {
+      ...o,
+      order_installments: (o.order_installments || []).map((i: Row) => {
+        const c = corr.payments![i.sequence];
+        return c
+          ? { ...i, amount: c.amount, status: "paid", paid_at: c.paidAt || i.paid_at || null, raw: { ...(i.raw || {}), tax: c.tax } }
+          : i;
+      }),
+    };
+  }
   const cust = o.customers || {};
   const name = `${cust.first_name || ""} ${cust.last_name || ""}`.trim() || "—";
   const insts = (o.order_installments || []).slice().sort((a: Row, b: Row) => a.sequence - b.sequence);
@@ -116,7 +130,7 @@ function mapOrder(o: Row): Order {
   const liveInstTotal = insts
     .filter((i: Row) => !["cancelled", "refunded"].includes(String(i.status)))
     .reduce((s: number, i: Row) => s + num(i.amount), 0);
-  const planTotal = hasPlan ? Math.max(num(o.total_amount), Math.round(liveInstTotal * 100) / 100) : num(o.total_amount);
+  const planTotal = corr?.total ?? (hasPlan ? Math.max(num(o.total_amount), Math.round(liveInstTotal * 100) / 100) : num(o.total_amount));
   let installmentPlan: InstallmentPlan | undefined;
   if (hasPlan) {
     const nonDeposit = insts.filter((i: Row) => i.kind !== "deposit");
@@ -138,7 +152,7 @@ function mapOrder(o: Row): Order {
   };
   const status = statusMap[o.status] || "processing";
 
-  const facts = taxFactsFromDb(o);
+  const facts = correctedFacts(o.order_number, taxFactsFromDb(o));
   const transactions: Transaction[] = insts.map((i: Row): Transaction => ({
     tax: paymentTax(num(i.amount), facts, recordedTax(i.raw?.tax)),
     id: i.wc_payment_id || `${o.order_number}-${i.sequence}`,
@@ -185,6 +199,7 @@ function mapOrder(o: Row): Order {
       ? parseAddress(o.raw.shipping_address, name, cust.phone || "")
       : undefined,
     transactions,
+    correctionNote: corr?.note,
     // Website plan orders store only the first payment's tax on the order: the plan's
     // total tax is the tax inside all of its (non-cancelled) payments.
     taxFacts: hasPlan

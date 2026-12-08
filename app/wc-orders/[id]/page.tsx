@@ -12,7 +12,8 @@ import { mapOrder } from "@/lib/wc-orders";
 import { getInstallmentDetailByOrderNumber, getNotesByOrderNumbers, type InstallmentRow } from "@/lib/db";
 import OrderNotes from "@/components/OrderNotes";
 import { getAwcdpPlan } from "@/lib/awcdp";
-import { taxFactsFromWoo, paymentTax, couponText } from "@/lib/order-tax";
+import { taxFactsFromWoo, paymentTax, couponText, correctedFacts } from "@/lib/order-tax";
+import { correctionFor } from "@/lib/order-corrections";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
 import SendLinkDialog from "./SendLinkDialog";
 
@@ -185,7 +186,8 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
 
   const row = mapOrder(o);
   const b = o.billing || {};
-  const facts = taxFactsFromWoo(o);
+  const facts = correctedFacts(row.number, taxFactsFromWoo(o));
+  const corr = correctionFor(row.number);
   const today = torontoToday();
 
   // WooCommerce AWCDP schedule + Supabase plan + live Stripe reconciliation, in parallel.
@@ -219,13 +221,25 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
         amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl,
       }));
+  if (corr?.payments) {
+    // Staff-verified amounts (lib/order-corrections) win over WooCommerce's plan.
+    for (const i of insts) {
+      const c = corr.payments[i.sequence];
+      if (!c) continue;
+      i.amount = c.amount;
+      i.tax = c.tax;
+      i.status = "paid";
+      i.paidAt = c.paidAt || i.paidAt || null;
+      if (c.paidVia) i.label = `${i.label || (i.kind === "deposit" ? "Deposit" : `Installment ${i.sequence}`)} (paid on order #${c.paidVia})`;
+    }
+  }
   const hasPlan = insts.length > 0;
   const hasTax = insts.some((i) => i.tax != null);
   const planSource = awcdp ? "WooCommerce" : (plan ? "ConfiDentist DB" : "");
   const totalTax = facts.totalTax;
 
   // Financials — prefer installment data, fall back to the WooCommerce order total.
-  const orderTotal = awcdp ? awcdp.total : (plan?.totalAmount || row.total);
+  const orderTotal = corr?.total ?? (awcdp ? awcdp.total : (plan?.totalAmount || row.total));
   const paid = hasPlan ? insts.reduce((s, i) => s + amountPaidOf(i), 0) : 0;
   const remaining = Math.max(0, orderTotal - paid);
   const paidCount = insts.filter((i) => i.status === "paid").length;
@@ -376,13 +390,19 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
               {parseFloat(o.discount_total || "0") > 0 && <Row k={facts.coupons.length ? `Discount (${facts.coupons.join(", ")})` : "Discount"} v={`− ${fmt(parseFloat(o.discount_total))}`} />}
               {facts.coupons.length > 0 && parseFloat(o.discount_total || "0") <= 0 && <Row k="Coupon code" v={facts.coupons.join(", ")} />}
               {parseFloat(o.shipping_total || "0") > 0 && <Row k="Shipping" v={fmt(parseFloat(o.shipping_total))} />}
-              <Row k={facts.taxLabel ? `Tax · ${facts.taxLabel}` : "Tax"} v={fmt(parseFloat(o.total_tax || "0"))} />
-              <Row k="Order total" v={fmt(parseFloat(o.total || "0"))} bold />
+              <Row k={facts.taxLabel ? `Tax · ${facts.taxLabel}` : "Tax"} v={fmt(corr?.tax ? facts.totalTax : parseFloat(o.total_tax || "0"))} />
+              <Row k="Order total" v={fmt(corr?.total ?? parseFloat(o.total || "0"))} bold />
               <Row k="Payments received" v={fmt(paid)} color="#067647" />
               <Row k="Remaining balance" v={fmt(remaining)} bold color={remaining > 0 ? C.ink : "#067647"} />
             </dl>
           </div>
         </Card>
+
+        {corr && (
+          <p className="rounded-lg px-4 py-3" style={{ background: "#EFF6FF", color: "#1E3A8A", fontSize: 13.5, border: "1px solid #BFDBFE" }}>
+            ✔ {corr.note}
+          </p>
+        )}
 
         <OrderNotes notes={notes} />
 

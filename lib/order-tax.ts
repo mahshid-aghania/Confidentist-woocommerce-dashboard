@@ -1,3 +1,4 @@
+import { correctionFor } from "./order-corrections";
 // Tax, shipping and coupon facts for an order, and the tax inside each of its payments.
 //
 // Every payment (deposit, installment, or a single full payment) is a gross amount that
@@ -89,4 +90,11 @@ export function recordedTax(v: unknown): number | null {
   const s = String(v);
   const m = s.match(/=\s*\$?\s*([\d,]+(?:\.\d+)?)/) || s.match(/^\s*\$?\s*([\d,]+(?:\.\d+)?)\s*$/);
   return m ? parseFloat(m[1].replace(/,/g, "")) : null;
+}
+
+/** Tax facts with any staff-verified correction for this order applied (lib/order-corrections). */
+export function correctedFacts(orderNumber: string | number, f: TaxFacts): TaxFacts {
+  const c = correctionFor(orderNumber);
+  if (!c?.tax) return f;
+  return { ...f, rate: c.tax.rate, taxLabel: c.tax.label, totalTax: c.tax.totalTax };
 }

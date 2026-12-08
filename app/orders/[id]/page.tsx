@@ -325,6 +325,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      {order.correctionNote && (
+        <div className="rounded-xl px-4 py-3 text-sm" style={{ background: "#EFF6FF", color: "#1E3A8A", border: "1px solid #BFDBFE" }}>
+          ✔ {order.correctionNote}
+        </div>
+      )}
+
       <OrderNotes notes={notes} />
 
       {/* Transaction history */}
