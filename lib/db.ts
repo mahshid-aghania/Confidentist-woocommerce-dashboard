@@ -4,6 +4,7 @@ import { supaSelect } from "@/lib/supa";
 import type {
   Order, Student, Course, MonthlyRevenue, Address, Transaction, InstallmentPlan,
 } from "@/lib/data";
+import { taxFactsFromDb, paymentTax, recordedTax } from "@/lib/order-tax";
 
 const num = (v: any) => (v == null || v === "" ? 0 : Number(v));
 
@@ -80,10 +81,10 @@ function parseAddress(str: string | null, name: string, phone: string): Address 
 }
 
 const ORDER_SELECT =
-  "id,order_number,status,total_amount,total_tax,date_created,date_paid,payment_method_title,raw," +
+  "id,order_number,status,total_amount,total_tax,shipping_total,discount_total,date_created,date_paid,payment_method_title,raw," +
   "customers(first_name,last_name,email,phone)," +
   "order_line_items(name,total)," +
-  "order_installments(sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id)";
+  "order_installments(sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id,raw)";
 
 type Row = any;
 
@@ -137,7 +138,9 @@ function mapOrder(o: Row): Order {
   };
   const status = statusMap[o.status] || "processing";
 
+  const facts = taxFactsFromDb(o);
   const transactions: Transaction[] = insts.map((i: Row): Transaction => ({
+    tax: paymentTax(num(i.amount), facts, recordedTax(i.raw?.tax)),
     id: i.wc_payment_id || `${o.order_number}-${i.sequence}`,
     date: fmtDate(i.paid_at ? i.paid_at.slice(0, 10) : i.due_date),
     amount: num(i.amount),
@@ -158,6 +161,7 @@ function mapOrder(o: Row): Order {
       status: "success",
       gateway: o.payment_method_title || "Stripe",
       method: "Paid in full",
+      tax: facts.totalTax || paymentTax(num(o.total_amount), facts),
     });
   }
 
@@ -181,6 +185,19 @@ function mapOrder(o: Row): Order {
       ? parseAddress(o.raw.shipping_address, name, cust.phone || "")
       : undefined,
     transactions,
+    // Website plan orders store only the first payment's tax on the order: the plan's
+    // total tax is the tax inside all of its (non-cancelled) payments.
+    taxFacts: hasPlan
+      ? {
+          ...facts,
+          totalTax: Math.max(
+            facts.totalTax,
+            Math.round(insts
+              .filter((i: Row) => !["cancelled", "refunded"].includes(String(i.status)))
+              .reduce((t: number, i: Row) => t + (paymentTax(num(i.amount), facts, recordedTax(i.raw?.tax)) || 0), 0) * 100) / 100,
+          ),
+        }
+      : facts,
   };
 }
 

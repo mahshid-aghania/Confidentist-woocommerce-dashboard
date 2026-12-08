@@ -242,6 +242,7 @@ export default function WcOrdersClient(props: Props) {
             <th>Courses</th>
             <th>Status</th>
             <SortableTh col="total" label="Total" align="right" />
+            <th className="wcx-col-tax">Tax · Shipping · Coupon</th>
             <th className="wcx-col-money">Paid</th>
             <th className="wcx-col-money">Remaining</th>
             <th className="wcx-col-nextdue">Installments</th>
@@ -252,7 +253,7 @@ export default function WcOrdersClient(props: Props) {
         <tbody>
           {orders.length === 0 && (
             <tr>
-              <td colSpan={12}><div className="wcx-empty">No orders found.</div></td>
+              <td colSpan={13}><div className="wcx-empty">No orders found.</div></td>
             </tr>
           )}
           {orders.map((o) => (
@@ -303,6 +304,11 @@ export default function WcOrdersClient(props: Props) {
                     formatMoney(o.total)
                   )}
                 </span>
+              </td>
+              <td className="wcx-col-tax">
+                <span className="wcx-plan-sub">Tax {formatMoney(o.tax || 0)}</span>
+                <span className="wcx-plan-sub">Shipping {formatMoney(o.shipping || 0)}</span>
+                <span className="wcx-plan-sub">Coupon {o.coupons?.length ? <b>{o.coupons.join(", ")}</b> : "—"}</span>
               </td>
               {(() => {
                 const s = installments[o.number];

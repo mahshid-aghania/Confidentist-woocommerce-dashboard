@@ -8,6 +8,7 @@
 
 import { wcListWithMeta } from "./wc";
 import { fetchSiteOrders } from "./site-orders";
+import { taxFactsFromWoo, type TaxFacts } from "./order-tax";
 
 export type OrderRow = {
   id: number;
@@ -28,6 +29,9 @@ export type OrderRow = {
   origin: string;
   courses: string[]; // product names on the order (what the student registered for)
   href?: string; // set for new-website orders, which open their Supabase order page
+  tax?: number;        // total sales tax on the order
+  shipping?: number;   // shipping charged
+  coupons?: string[];  // coupon / promo codes used
 };
 
 const MONTHS = [
@@ -142,7 +146,12 @@ export function mapOrder(o: any): OrderRow {
     exportStatus: String(meta.get("wf_order_exported_status") || "") === "1" ? "Exported" : null,
     origin: originLabel(meta),
     courses: (o.line_items || []).map((li: any) => decodeEntities(String(li.name || ""))).filter(Boolean),
+    ...taxCols(taxFactsFromWoo(o)),
   };
+}
+
+function taxCols(f: TaxFacts) {
+  return { tax: f.totalTax, shipping: f.shipping, coupons: f.coupons };
 }
 
 export type OrdersQuery = {

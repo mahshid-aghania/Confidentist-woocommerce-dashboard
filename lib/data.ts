@@ -46,6 +46,7 @@ export type Transaction = {
   gateway: string;
   method: string;
   note?: string;
+  tax?: number | null;    // sales tax included in this payment
 };
 
 export type InstallmentPlan = {
@@ -75,6 +76,7 @@ export type Order = {
   billingAddress: Address;
   shippingAddress?: Address;
   transactions: Transaction[];
+  taxFacts?: import("./order-tax").TaxFacts; // total tax, shipping, coupon codes
 };
 
 export type MonthlyRevenue = {
