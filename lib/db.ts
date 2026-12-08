@@ -7,17 +7,22 @@ import type {
 
 const num = (v: any) => (v == null || v === "" ? 0 : Number(v));
 
+// A bare date ("2027-01-08", e.g. a due date) is a calendar day, not an instant:
+// format it as-is. Converting it to Toronto time shifted it a day early.
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 function fmtDate(d: string | null): string {
   if (!d) return "—";
   const dt = new Date(d);
   if (isNaN(dt.getTime())) return "—";
-  return dt.toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone: "America/Toronto" });
+  const timeZone = DATE_ONLY.test(d) ? "UTC" : "America/Toronto";
+  return dt.toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric", timeZone });
 }
 function monthKey(d: string | null): string {
   if (!d) return "—";
   const dt = new Date(d);
-  return dt.toLocaleDateString("en-US", { month: "short", timeZone: "America/Toronto" }) + " '" +
-    String(dt.getFullYear()).slice(2);
+  const timeZone = DATE_ONLY.test(d) ? "UTC" : "America/Toronto";
+  return dt.toLocaleDateString("en-US", { month: "short", timeZone }) + " '" +
+    dt.toLocaleDateString("en-US", { year: "2-digit", timeZone });
 }
 function daysOverdue(due: string | null): number {
   if (!due) return 0;
@@ -102,6 +107,12 @@ function mapOrder(o: Row): Order {
       : paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0);
 
   const hasPlan = insts.length > 1;
+  // Website plan orders store only the first payment as total_amount; the plan's
+  // real total is the sum of its (non-cancelled) payments.
+  const liveInstTotal = insts
+    .filter((i: Row) => !["cancelled", "refunded"].includes(String(i.status)))
+    .reduce((s: number, i: Row) => s + num(i.amount), 0);
+  const planTotal = hasPlan ? Math.max(num(o.total_amount), Math.round(liveInstTotal * 100) / 100) : num(o.total_amount);
   let installmentPlan: InstallmentPlan | undefined;
   if (hasPlan) {
     const nonDeposit = insts.filter((i: Row) => i.kind !== "deposit");
@@ -128,7 +139,7 @@ function mapOrder(o: Row): Order {
     date: fmtDate(i.paid_at ? i.paid_at.slice(0, 10) : i.due_date),
     amount: num(i.amount),
     status: i.status === "paid" ? "success" : i.status === "failed" ? "failed" : "pending",
-    gateway: i.stripe_payment_link_url ? "Stripe" : (i.payment_method || "WooCommerce"),
+    gateway: i.stripe_payment_link_url ? "Stripe" : (i.payment_method || o.payment_method_title || "WooCommerce"),
     method: i.label || (i.kind === "deposit" ? "Deposit" : `Installment ${i.sequence}`),
     note:
       i.status === "failed" ? "Payment failed — re-collect via Stripe link" :
@@ -156,7 +167,7 @@ function mapOrder(o: Row): Order {
     course: family,
     productName,
     variation: tier,
-    amount: num(o.total_amount),
+    amount: planTotal,
     paidAmount,
     paymentType: hasPlan ? "partial" : "full",
     installmentPlan,

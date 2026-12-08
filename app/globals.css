@@ -33,7 +33,7 @@
 }
 
 body {
-  background: #F1F5F9;
+  background: radial-gradient(1200px 500px at 100% -10%, #E8EDF8 0%, rgba(232,237,248,0) 60%), #F1F5F9;
   color: #1E293B;
   font-family: "Inter", system-ui, sans-serif;
   margin: 0;
@@ -43,3 +43,11 @@ body {
 ::-webkit-scrollbar-track { background: #F1F5F9; }
 ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+/* Cards lift slightly on hover (opt-in) */
+.lift { transition: transform .18s ease, box-shadow .18s ease; }
+.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgba(15, 29, 62, 0.22); }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .35s ease both; }
+@media (prefers-reduced-motion: reduce) { .fade-up, .lift { animation: none; transition: none; } .lift:hover { transform: none; } }
