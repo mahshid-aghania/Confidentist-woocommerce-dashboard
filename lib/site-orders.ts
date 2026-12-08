@@ -4,6 +4,7 @@
 // WooCommerce, so these rows are merged in from here to show every order in one list.
 
 import { supaSelect } from "./supa";
+import { taxFactsFromDb } from "./order-tax";
 import { statusInfo, decodeEntities, type OrderRow, type OrdersQuery } from "./wc-orders";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -41,10 +42,29 @@ function originLabel(via: string): string {
 
 type SiteRow = OrderRow & { email: string };
 
+// Just the tax / shipping / coupon fields of an order (not the whole raw checkout session).
+const TAX_SELECT =
+  "total_tax,shipping_total,discount_total,raw_coupon:raw->>coupon,raw_tax:raw->>tax_total,raw_ship:raw->>shipping," +
+  "raw_disc:raw->>discount,raw_rate:raw->>tax_rate_percent,raw_label:raw->>tax_label," +
+  "m_promo:raw->session->metadata->>promo_code,m_tax:raw->session->metadata->>paid_tax," +
+  "m_rate:raw->session->metadata->>tax_rate,m_label:raw->session->metadata->>tax_label";
+
+function taxColsFromDb(o: any) {
+  const f = taxFactsFromDb({
+    total_amount: o.total_amount, total_tax: o.total_tax, shipping_total: o.shipping_total, discount_total: o.discount_total,
+    raw: {
+      coupon: o.raw_coupon, tax_total: o.raw_tax, shipping: o.raw_ship, discount: o.raw_disc,
+      tax_rate_percent: o.raw_rate, tax_label: o.raw_label,
+      session: { metadata: { promo_code: o.m_promo, paid_tax: o.m_tax, tax_rate: o.m_rate, tax_label: o.m_label } },
+    },
+  });
+  return { tax: f.totalTax, shipping: f.shipping, coupons: f.coupons };
+}
+
 // Every website order, newest first, after the list's filters (month range and search).
 export async function fetchSiteOrders(q: OrdersQuery): Promise<OrderRow[]> {
   const rows: any[] = await supaSelect("orders", {
-    select: "id,order_number,wc_order_id,status,total_amount,currency,date_created,created_via,order_addresses(type,first_name,last_name,email),order_line_items(name),customers(first_name,last_name,email)",
+    select: `id,order_number,wc_order_id,status,total_amount,currency,date_created,created_via,order_addresses(type,first_name,last_name,email),order_line_items(name),customers(first_name,last_name,email),${TAX_SELECT}`,
     created_via: "like.*-*",
     order: "date_created.desc",
     limit: "5000",
@@ -79,6 +99,7 @@ export async function fetchSiteOrders(q: OrdersQuery): Promise<OrderRow[]> {
       courses: (o.order_line_items || []).map((li: any) => String(li.name || "")).filter(Boolean),
       href: `/orders/${o.id}`,
       email: bill.email || "",
+      ...taxColsFromDb(o),
     };
   });
   const term = (q.search || "").trim().toLowerCase();
@@ -98,7 +119,7 @@ export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promi
   const rows: any[] = [];
   for (let i = 0; i < uniq.length; i += 80) {
     rows.push(...((await supaSelect("orders", {
-      select: "id,order_number,wc_order_id,status,total_amount,currency,date_created,created_via,raw->>original_wc_status,order_addresses(type,first_name,last_name,email),order_line_items(name),customers(first_name,last_name,email)",
+      select: `id,order_number,wc_order_id,status,total_amount,currency,date_created,created_via,raw->>original_wc_status,order_addresses(type,first_name,last_name,email),order_line_items(name),customers(first_name,last_name,email),${TAX_SELECT}`,
       order_number: `in.(${uniq.slice(i, i + 80).join(",")})`,
     })) || []));
   }
@@ -140,6 +161,7 @@ export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promi
       origin: site ? originLabel(o.created_via || "") : "WooCommerce",
       courses: (o.order_line_items || []).map((li: any) => decodeEntities(String(li.name || ""))).filter(Boolean),
       ...(site ? { href: `/orders/${o.id}` } : {}),
+      ...taxColsFromDb(o),
     });
   }
   return out

@@ -12,6 +12,7 @@ import { mapOrder } from "@/lib/wc-orders";
 import { getInstallmentDetailByOrderNumber, getNotesByOrderNumbers, type InstallmentRow } from "@/lib/db";
 import OrderNotes from "@/components/OrderNotes";
 import { getAwcdpPlan } from "@/lib/awcdp";
+import { taxFactsFromWoo, paymentTax, couponText } from "@/lib/order-tax";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
 import SendLinkDialog from "./SendLinkDialog";
 
@@ -184,6 +185,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
 
   const row = mapOrder(o);
   const b = o.billing || {};
+  const facts = taxFactsFromWoo(o);
   const today = torontoToday();
 
   // WooCommerce AWCDP schedule + Supabase plan + live Stripe reconciliation, in parallel.
@@ -207,7 +209,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         const dbPaid = db && db.status === "paid" && i.status !== "paid";
         return {
           sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
-          amount: i.amount, tax: i.tax,
+          amount: i.amount, tax: paymentTax(i.amount, facts, i.tax),
           status: dbPaid ? "paid" : i.status,
           paidAt: dbPaid ? db!.paidAt : i.paidAt,
           paymentLinkUrl: db?.paymentLinkUrl ?? null,
@@ -215,12 +217,12 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
       })
     : (plan?.installments ?? []).map((i: InstallmentRow) => ({
         sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
-        amount: i.amount, tax: null, status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl,
+        amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl,
       }));
   const hasPlan = insts.length > 0;
   const hasTax = insts.some((i) => i.tax != null);
   const planSource = awcdp ? "WooCommerce" : (plan ? "ConfiDentist DB" : "");
-  const totalTax = awcdp ? awcdp.totalTax : null;
+  const totalTax = facts.totalTax;
 
   // Financials — prefer installment data, fall back to the WooCommerce order total.
   const orderTotal = awcdp ? awcdp.total : (plan?.totalAmount || row.total);
@@ -283,6 +285,14 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           <Stat label="Amount paid" value={fmt(paid)} sub={`${progressPct}% of total`} color="#067647" />
           <Stat label="Remaining balance" value={fmt(remaining)} color={remaining > 0 ? C.ink : "#067647"} sub={hasPlan ? `${paidCount} of ${insts.length} installments paid` : "Paid in full"} />
           <Stat label="Next payment" value={nextDue ? fmt(nextDue.amount) : "—"} sub={nextDue ? `Due ${fmtDate(nextDue.dueDate)}` : "Nothing scheduled"} color={C.ink} />
+        </div>
+
+        {/* ── Tax, shipping & coupon ── */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Stat label="Total tax" value={fmt(facts.totalTax)} sub={facts.taxLabel || (facts.rate != null ? `${Math.round(facts.rate * 1000) / 10}% sales tax` : "Sales tax")} />
+          <Stat label="Shipping" value={fmt(facts.shipping)} sub={facts.shipping > 0 ? "Before tax" : "No shipping"} />
+          <Stat label="Coupon code" value={couponText(facts)} sub={facts.discount > 0 ? `Discount ${fmt(facts.discount)}` : "No discount"} />
+          <Stat label="Tax paid so far" value={fmt(insts.filter((i) => i.status === "paid").reduce((t, i) => t + (i.tax || 0), 0) || (hasPlan ? 0 : facts.totalTax))} sub="Inside payments received" />
         </div>
 
         {/* progress bar */}
@@ -363,9 +373,10 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           <div className="flex justify-end px-5 py-4" style={{ borderTop: `1px solid ${C.line}` }}>
             <dl className="w-full" style={{ maxWidth: 340, fontSize: 14 }}>
               <Row k="Subtotal" v={fmt(subtotal)} />
-              {parseFloat(o.discount_total || "0") > 0 && <Row k="Discount" v={`− ${fmt(parseFloat(o.discount_total))}`} />}
+              {parseFloat(o.discount_total || "0") > 0 && <Row k={facts.coupons.length ? `Discount (${facts.coupons.join(", ")})` : "Discount"} v={`− ${fmt(parseFloat(o.discount_total))}`} />}
+              {facts.coupons.length > 0 && parseFloat(o.discount_total || "0") <= 0 && <Row k="Coupon code" v={facts.coupons.join(", ")} />}
               {parseFloat(o.shipping_total || "0") > 0 && <Row k="Shipping" v={fmt(parseFloat(o.shipping_total))} />}
-              <Row k="Tax" v={fmt(parseFloat(o.total_tax || "0"))} />
+              <Row k={facts.taxLabel ? `Tax · ${facts.taxLabel}` : "Tax"} v={fmt(parseFloat(o.total_tax || "0"))} />
               <Row k="Order total" v={fmt(parseFloat(o.total || "0"))} bold />
               <Row k="Payments received" v={fmt(paid)} color="#067647" />
               <Row k="Remaining balance" v={fmt(remaining)} bold color={remaining > 0 ? C.ink : "#067647"} />
@@ -389,7 +400,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                     <th className="text-left font-semibold px-5 py-3" style={{ color: C.slate }}>Installment</th>
                     <th className="text-left font-semibold px-3 py-3" style={{ color: C.slate }}>Due date</th>
                     <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Amount due</th>
-                    {hasTax && <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Tax</th>}
+                    {hasTax && <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Tax in payment</th>}
                     <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Paid</th>
                     <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Remaining</th>
                     <th className="text-left font-semibold px-3 py-3" style={{ color: C.slate }}>Status</th>
@@ -448,10 +459,11 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
             {planSource === "WooCommerce" ? (
               <p className="px-5 py-3" style={{ color: C.slate, fontSize: 12.5, borderTop: `1px solid ${C.line}` }}>
                 Schedule read live from WooCommerce (Deposits &amp; Part-Payments). Each amount is the gross payment including tax; the plugin collects each scheduled payment automatically on its due date.
-                {totalTax != null ? ` Total tax across all installments: ${fmt(totalTax)}.` : ""}
+                {` Total tax: ${fmt(totalTax)} · Shipping: ${fmt(facts.shipping)} · Coupon: ${couponText(facts)}.`}
               </p>
             ) : (
               <p className="px-5 py-3" style={{ color: C.slate, fontSize: 12.5, borderTop: `1px solid ${C.line}` }}>
+                Total tax: {fmt(totalTax)} · Shipping: {fmt(facts.shipping)} · Coupon: {couponText(facts)}. “Tax in payment” is the sales tax included in each payment.{" "}
                 Payment links shown here were generated through the authorized Stripe flow. “Copy link” / “Open” never charge a card or mark anything paid — status updates only when Stripe confirms the payment.
               </p>
             )}
@@ -501,6 +513,9 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                   </div>
                   <div className="text-right shrink-0">
                     <p className="font-semibold" style={{ color: C.ink, fontSize: 15 }}>{fmt(c.amount)} {c.currency}</p>
+                    {paymentTax(c.amount, facts) != null && (
+                      <p style={{ color: C.slate, fontSize: 12.5 }}>incl. {fmt(paymentTax(c.amount, facts)!)} tax</p>
+                    )}
                     <span className="rounded-full font-semibold" style={c.refunded
                       ? { background: "#F4F3FF", color: "#5925DC", padding: "3px 9px", fontSize: 12 }
                       : c.paid ? { background: "#ECFDF3", color: "#067647", padding: "3px 9px", fontSize: 12 }

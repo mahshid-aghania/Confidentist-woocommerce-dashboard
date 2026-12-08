@@ -200,6 +200,8 @@
 .wcx-col-eye { width: 2.4em; text-align: center !important; }
 .wcx-col-total { text-align: right !important; }
 .wcx-col-money { text-align: right !important; white-space: nowrap; }
+.wcx-col-tax { white-space: nowrap; min-width: 150px; }
+.wcx-col-tax .wcx-plan-sub { display: block; }
 .wcx-col-nextdue { white-space: nowrap; min-width: 150px; }
 .wcx-col-export { text-align: center !important; }
 

@@ -35,7 +35,7 @@ export async function GET(req: Request) {
 
   const header = [
     "Order", "Customer", "Customer ID", "Date", "Status", "Currency",
-    "Total", "Refunded Net", "Export Status", "Origin",
+    "Total", "Tax", "Shipping", "Coupon", "Refunded Net", "Export Status", "Origin",
   ];
   const lines = [header.map(csvCell).join(",")];
   for (const r of rows) {
@@ -48,6 +48,9 @@ export async function GET(req: Request) {
         r.statusLabel,
         r.currency,
         formatMoney(r.total).replace(/^\$/, ""),
+        formatMoney(r.tax || 0).replace(/^\$/, ""),
+        formatMoney(r.shipping || 0).replace(/^\$/, ""),
+        (r.coupons || []).join(" "),
         r.hasRefund ? formatMoney(r.net).replace(/^\$/, "") : "",
         r.exportStatus || "",
         r.origin,

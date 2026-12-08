@@ -7,6 +7,7 @@ import {
 import { type Transaction, type Order } from "@/lib/data";
 import { getOrderById, getNotesByOrderNumbers } from "@/lib/db";
 import OrderNotes from "@/components/OrderNotes";
+import { couponText } from "@/lib/order-tax";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 
@@ -179,6 +180,32 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             </div>
           </div>
 
+          {/* Tax, shipping & coupon */}
+          {order.taxFacts && (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-lg p-3" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+              <div>
+                <p className="text-xs text-slate-400 mb-1">Total Tax</p>
+                <p className="text-sm font-semibold text-slate-800">{fmt(order.taxFacts.totalTax)}</p>
+                {order.taxFacts.taxLabel && <p className="text-xs text-slate-400">{order.taxFacts.taxLabel}</p>}
+              </div>
+              <div>
+                <p className="text-xs text-slate-400 mb-1">Shipping</p>
+                <p className="text-sm font-semibold text-slate-800">{fmt(order.taxFacts.shipping)}</p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-400 mb-1">Coupon Code</p>
+                <p className="text-sm font-semibold text-slate-800 break-words">{couponText(order.taxFacts)}</p>
+                {order.taxFacts.discount > 0 && <p className="text-xs text-slate-400">−{fmt(order.taxFacts.discount)} discount</p>}
+              </div>
+              <div>
+                <p className="text-xs text-slate-400 mb-1">Tax Paid So Far</p>
+                <p className="text-sm font-semibold" style={{ color: "#16A34A" }}>
+                  {fmt(order.transactions.filter((t) => t.status === "success").reduce((a, t) => a + (t.tax || 0), 0))}
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Amount progress */}
           <div className="pt-1">
             <div className="flex items-center justify-between mb-1.5">
@@ -329,6 +356,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 <p className="text-sm font-semibold" style={{ color: txn.amount < 0 ? "#DC2626" : "#1E293B" }}>
                   {fmt(txn.amount)} CAD
                 </p>
+                {txn.tax != null && (
+                  <p className="text-xs text-slate-500 mt-0.5">incl. {fmt(txn.tax)} tax</p>
+                )}
                 <div className="mt-1">
                   <TxnStatusBadge status={txn.status} />
                 </div>
