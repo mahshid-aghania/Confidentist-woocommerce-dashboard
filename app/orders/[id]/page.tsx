@@ -12,7 +12,7 @@ import OrderNotes from "@/components/OrderNotes";
 
 function fmt(amount: number) {
   const abs = Math.abs(amount);
-  return (amount < 0 ? "−" : "") + "$" + abs.toLocaleString();
+  return (amount < 0 ? "−" : "") + "$" + abs.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function TxnStatusIcon({ status }: { status: Transaction["status"] }) {
@@ -79,41 +79,67 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-6 max-w-5xl">
-      {/* Back + header */}
-      <div className="flex items-start justify-between gap-4 flex-wrap">
-        <div>
-          <Link
-            href="/orders"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 mb-3 transition-colors"
-          >
-            <ArrowLeft size={13} /> Back to Orders
-          </Link>
-          <h1 className="text-xl font-bold text-slate-800 flex items-center gap-3">
-            Order {order.orderId}
-            <span className="text-sm font-semibold px-2.5 py-1 rounded-full" style={{ background: st.bg, color: st.color }}>
-              {st.label}
-            </span>
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">Placed on {order.date}</p>
-        </div>
+      {/* Back + hero header */}
+      <Link
+        href="/wc-orders"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 transition-colors"
+      >
+        <ArrowLeft size={13} /> Back to Orders
+      </Link>
 
-        {/* Alert badges */}
-        <div className="flex flex-wrap gap-2">
-          {isOverdue && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold" style={{ background: "#FEF2F2", color: "#991B1B", border: "1px solid #FECACA" }}>
-              <AlertTriangle size={13} /> {plan!.overdueDays} day{plan!.overdueDays !== 1 ? "s" : ""} overdue
+      <div
+        className="fade-up relative overflow-hidden rounded-2xl p-6 text-white"
+        style={{
+          background: "radial-gradient(80% 120% at 100% 0%, rgba(76,110,196,0.55) 0%, rgba(76,110,196,0) 60%), linear-gradient(135deg, #0F1D3E 0%, #1B2E5E 55%, #2E4A97 100%)",
+          boxShadow: "0 18px 40px -18px rgba(15,29,62,0.55)",
+        }}
+      >
+        <div className="absolute -right-16 -bottom-24 w-72 h-72 rounded-full" style={{ background: "rgba(255,255,255,0.04)" }} />
+        <div className="relative flex items-start justify-between gap-6 flex-wrap">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="text-xs font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full" style={{ background: "rgba(255,255,255,0.10)", color: "#B3C4EC" }}>
+                Order {order.orderId}
+              </span>
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full" style={{ background: st.bg, color: st.color }}>
+                {st.label}
+              </span>
             </div>
-          )}
-          {hasPending && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold" style={{ background: "#FFFBEB", color: "#92400E", border: "1px solid #FDE68A" }}>
-              <Clock size={13} /> Pending transaction
+            <h1 className="mt-3 text-2xl font-bold tracking-tight truncate">{order.student}</h1>
+            <p className="mt-1 text-sm" style={{ color: "#B3C4EC" }}>
+              {order.productName || order.course} · placed {order.date}
+            </p>
+
+            {/* Alert badges */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {isOverdue && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#FECACA", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
+                  <AlertTriangle size={12} /> {plan!.overdueDays} day{plan!.overdueDays !== 1 ? "s" : ""} overdue
+                </span>
+              )}
+              {hasPending && !isOverdue && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(245,158,11,0.18)", color: "#FDE68A", boxShadow: "inset 0 0 0 1px rgba(253,230,138,0.3)" }}>
+                  <Clock size={12} /> {plan?.nextDueDate ? `Next payment ${plan.nextDueDate}` : "Payment pending"}
+                </span>
+              )}
+              {hasFailed && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#FECACA", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
+                  <XCircle size={12} /> Failed payment
+                </span>
+              )}
             </div>
-          )}
-          {hasFailed && (
-            <div className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold" style={{ background: "#FEF2F2", color: "#991B1B", border: "1px solid #FECACA" }}>
-              <XCircle size={13} /> Failed transaction
+          </div>
+
+          <div className="text-right shrink-0">
+            <p className="text-3xl font-bold tracking-tight">{fmt(order.paidAmount)}</p>
+            <p className="text-xs mt-0.5" style={{ color: "#B3C4EC" }}>paid of {fmt(order.amount)} CAD</p>
+            <div className="mt-3 w-56 h-2 rounded-full overflow-hidden ml-auto" style={{ background: "rgba(255,255,255,0.14)" }}>
+              <div className="h-full rounded-full" style={{ width: `${progressPct}%`, background: progressPct >= 100 ? "linear-gradient(90deg,#22C55E,#4ADE80)" : isOverdue ? "linear-gradient(90deg,#EF4444,#F87171)" : "linear-gradient(90deg,#34D399,#6EE7B7)" }} />
             </div>
-          )}
+            <p className="text-xs mt-1.5" style={{ color: remainingAmount > 0.005 ? "#E8EDF8" : "#86EFAC" }}>
+              {remainingAmount > 0.005 ? `${fmt(remainingAmount)} to go · ${progressPct}%` : "✓ Paid in full"}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -121,7 +147,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="grid lg:grid-cols-3 gap-4">
 
         {/* Payment Summary */}
-        <div className="lg:col-span-2 bg-white rounded-xl p-5 shadow-sm border space-y-4" style={{ borderColor: "#E2E8F0" }}>
+        <div className="lg:col-span-2 bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(15,29,62,0.04), 0 8px 24px -16px rgba(15,29,62,0.18)" }}>
           <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <Receipt size={15} style={{ color: "#1B2E5E" }} /> Payment Summary
           </h2>
@@ -218,9 +244,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       className="flex items-center gap-1.5"
                     >
                       <div
-                        className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white"
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white"
                         style={{
-                          background: paid ? "#16A34A" : overdue ? "#DC2626" : "#CBD5E1",
+                          background: paid ? "linear-gradient(135deg,#22C55E,#15803D)" : overdue ? "linear-gradient(135deg,#F87171,#DC2626)" : "#CBD5E1",
+                          boxShadow: paid ? "0 0 0 3px #DCFCE7" : overdue ? "0 0 0 3px #FEE2E2" : "none",
                         }}
                         title={paid ? `Paid` : overdue ? `Overdue ${plan.overdueDays}d` : "Upcoming"}
                       >
@@ -242,7 +269,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
 
         {/* Customer info */}
-        <div className="bg-white rounded-xl p-5 shadow-sm border space-y-4" style={{ borderColor: "#E2E8F0" }}>
+        <div className="bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(15,29,62,0.04), 0 8px 24px -16px rgba(15,29,62,0.18)" }}>
           <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <User size={15} style={{ color: "#1B2E5E" }} /> Customer
           </h2>
@@ -274,14 +301,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <OrderNotes notes={notes} />
 
       {/* Transaction history */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
+      <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(15,29,62,0.04), 0 8px 24px -16px rgba(15,29,62,0.18)" }}>
         <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F1F5F9" }}>
           <CreditCard size={15} style={{ color: "#1B2E5E" }} />
           <h2 className="text-sm font-semibold text-slate-700">Transaction History</h2>
           <span className="text-xs text-slate-400 ml-auto">{order.transactions.length} transaction{order.transactions.length !== 1 ? "s" : ""}</span>
         </div>
 
-        <div className="divide-y" style={{ borderColor: "#F8FAFC" }}>
+        <div className="divide-y divide-slate-100">
           {order.transactions.map((txn) => (
             <div key={txn.id} className="px-5 py-4 flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
