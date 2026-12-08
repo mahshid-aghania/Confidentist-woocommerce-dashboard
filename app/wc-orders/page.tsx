@@ -1,6 +1,8 @@
 import "./styles.css";
 import { after } from "next/server";
 import { fetchOrdersPage, monthOptions, monthToRange, type OrdersQuery } from "@/lib/wc-orders";
+import { dbOrderRows } from "@/lib/site-orders";
+import { searchOrders } from "@/lib/search";
 import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
 import WcOrdersClient from "./WcOrdersClient";
@@ -54,7 +56,22 @@ export default async function WcOrdersPage({
   let result;
   let error: string | null = null;
   try {
-    result = await fetchOrdersPage(q);
+    if (customerRaw.trim()) {
+      // Search runs on the dashboard's own database (every WooCommerce order is copied
+      // there, plus all website orders), best match first and typo-tolerant — it no longer
+      // depends on the old WooCommerce store answering.
+      const hits = await searchOrders(customerRaw, 200);
+      const rows = await dbOrderRows(hits.map((h) => h.orderNumber), q);
+      const start = (page - 1) * PER_PAGE;
+      result = {
+        orders: rows.slice(start, start + PER_PAGE),
+        total: rows.length,
+        totalPages: Math.max(1, Math.ceil(rows.length / PER_PAGE)),
+        scanned: false,
+      };
+    } else {
+      result = await fetchOrdersPage(q);
+    }
   } catch (e: any) {
     error = e?.message || "Failed to load orders from WooCommerce.";
   }

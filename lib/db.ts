@@ -100,10 +100,11 @@ function mapOrder(o: Row): Order {
   // One-time (pay-in-full) orders from the new website have no installment rows:
   // a completed/processing order with none is paid in full.
   const paidInFull = insts.length === 0 && (o.status === "completed" || o.status === "processing");
-  const paidAmount = o.raw?.payments?.amount_paid_to_date != null
-    ? num(o.raw.payments.amount_paid_to_date)
-    : paidInFull
-      ? num(o.total_amount)
+  // (Synced WooCommerce orders without a plan carry raw.payments = 0, so check this first.)
+  const paidAmount = paidInFull
+    ? num(o.total_amount)
+    : o.raw?.payments?.amount_paid_to_date != null
+      ? num(o.raw.payments.amount_paid_to_date)
       : paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0);
 
   const hasPlan = insts.length > 1;
