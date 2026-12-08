@@ -75,7 +75,7 @@ function parseAddress(str: string | null, name: string, phone: string): Address 
 }
 
 const ORDER_SELECT =
-  "id,order_number,status,total_amount,total_tax,date_created,raw," +
+  "id,order_number,status,total_amount,total_tax,date_created,date_paid,payment_method_title,raw," +
   "customers(first_name,last_name,email,phone)," +
   "order_line_items(name,total)," +
   "order_installments(sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id)";
@@ -92,9 +92,14 @@ function mapOrder(o: Row): Order {
 
   const paidInsts = insts.filter((i: Row) => i.status === "paid");
   const dueInsts = insts.filter((i: Row) => i.status === "pending" || i.status === "failed");
+  // One-time (pay-in-full) orders from the new website have no installment rows:
+  // a completed/processing order with none is paid in full.
+  const paidInFull = insts.length === 0 && (o.status === "completed" || o.status === "processing");
   const paidAmount = o.raw?.payments?.amount_paid_to_date != null
     ? num(o.raw.payments.amount_paid_to_date)
-    : paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0);
+    : paidInFull
+      ? num(o.total_amount)
+      : paidInsts.reduce((s: number, i: Row) => s + num(i.amount), 0);
 
   const hasPlan = insts.length > 1;
   let installmentPlan: InstallmentPlan | undefined;
@@ -130,6 +135,17 @@ function mapOrder(o: Row): Order {
       i.status === "pending" && i.stripe_payment_link_url ? "Payment link ready" :
       i.status === "pending" ? "Awaiting payment link" : undefined,
   }));
+  if (paidInFull && num(o.total_amount) > 0) {
+    const paidOn = String(o.date_paid || o.date_created || "").slice(0, 10);
+    transactions.push({
+      id: `${o.order_number}-1`,
+      date: fmtDate(paidOn),
+      amount: num(o.total_amount),
+      status: "success",
+      gateway: o.payment_method_title || "Stripe",
+      method: "Paid in full",
+    });
+  }
 
   return {
     id: o.id,
