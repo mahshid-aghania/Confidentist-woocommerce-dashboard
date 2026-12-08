@@ -29,7 +29,7 @@ export default function Header() {
   return (
     <header
       className="flex items-center justify-between px-6 py-3.5 border-b shrink-0 bg-white/85 backdrop-blur-md relative z-10"
-      style={{ borderColor: "#E2E8F0", boxShadow: "0 1px 0 rgba(15,29,62,0.03), 0 4px 16px -8px rgba(15,29,62,0.10)" }}
+      style={{ borderColor: "#E2E8F0", boxShadow: "0 1px 0 rgba(9,9,11,0.03), 0 4px 16px -8px rgba(9,9,11,0.10)" }}
     >
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-slate-800">{title}</h1>
@@ -47,14 +47,14 @@ export default function Header() {
           <Bell size={17} className="text-slate-500" />
           <span
             className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
-            style={{ background: "#2E4A97" }}
+            style={{ background: "#3F3F46" }}
           />
         </button>
 
         {/* Avatar */}
         <div
           className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white ring-2 ring-white shadow-md"
-          style={{ background: "linear-gradient(135deg, #2E4A97 0%, #0F1D3E 100%)" }}
+          style={{ background: "linear-gradient(135deg, #3F3F46 0%, #09090B 100%)" }}
         >
           AD
         </div>

@@ -36,12 +36,12 @@ type UiInst = {
 
 // ── Design tokens (WCAG 2.2 AA — validated contrast on white/pale backgrounds) ──
 const C = {
-  ink: "#202B3A",      // primary text
+  ink: "#18181B",      // primary text
   slate: "#475467",    // secondary text
   border: "#D0D5DD",
   line: "#EAECF0",
-  blue: "#175CD3",     // primary action
-  navy: "#101F43",
+  blue: "#18181B",     // primary action
+  navy: "#09090B",
   bg: "#F7F9FC",
   cardBorder: "#E4E7EC",
 };
@@ -90,7 +90,7 @@ function deriveStatus(inst: UiInst, today: string): DisplayStatus {
 const STATUS_STYLE: Record<DisplayStatus, { bg: string; color: string; Icon: typeof CheckCircle2 }> = {
   "Paid":           { bg: "#ECFDF3", color: "#067647", Icon: CheckCircle2 },
   "Partially Paid": { bg: "#FFFAEB", color: "#B54708", Icon: Wallet },
-  "Due":            { bg: "#EFF4FF", color: "#175CD3", Icon: CalendarClock },
+  "Due":            { bg: "#F4F4F5", color: "#18181B", Icon: CalendarClock },
   "Upcoming":       { bg: "#F2F4F7", color: "#475467", Icon: Clock },
   "Overdue":        { bg: "#FEF3F2", color: "#B42318", Icon: AlertTriangle },
   "Failed":         { bg: "#FEE4E2", color: "#B42318", Icon: XCircle },
@@ -285,7 +285,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                 {group ? mergedName(group, row.customerName) : row.customerName}{row.customerId ? ` · Customer #${row.customerId}` : ""} · Registered {row.dateLabel}
               </p>
               {group && (
-                <p className="mt-2 rounded-lg px-3 py-2" style={{ background: "#EFF6FF", color: "#1E3A8A", fontSize: 13.5, maxWidth: 760 }}>
+                <p className="mt-2 rounded-lg px-3 py-2" style={{ background: "#F4F4F5", color: "#18181B", fontSize: 13.5, maxWidth: 760 }}>
                   🔗 Includes order{group.parts.length > 1 ? "s" : ""} {group.parts.map((n) => `#${n}`).join(", ")}. {group.summary}
                 </p>
               )}
@@ -399,7 +399,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         </Card>
 
         {corr && (
-          <p className="rounded-lg px-4 py-3" style={{ background: "#EFF6FF", color: "#1E3A8A", fontSize: 13.5, border: "1px solid #BFDBFE" }}>
+          <p className="rounded-lg px-4 py-3" style={{ background: "#F4F4F5", color: "#18181B", fontSize: 13.5, border: "1px solid #E4E4E7" }}>
             ✔ {corr.note}
           </p>
         )}

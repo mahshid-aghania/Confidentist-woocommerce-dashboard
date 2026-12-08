@@ -17,8 +17,8 @@ export function RevenueAreaChart({ data }: { data: MonthlyRevenue[] }) {
       <AreaChart data={data} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
         <defs>
           <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%"  stopColor="#1B2E5E" stopOpacity={0.15} />
-            <stop offset="95%" stopColor="#1B2E5E" stopOpacity={0} />
+            <stop offset="5%"  stopColor="#18181B" stopOpacity={0.15} />
+            <stop offset="95%" stopColor="#18181B" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
@@ -28,8 +28,8 @@ export function RevenueAreaChart({ data }: { data: MonthlyRevenue[] }) {
           formatter={(v: number) => [`$${v.toLocaleString()}`, "Revenue"]}
           contentStyle={{ background: "#fff", border: "1px solid #E2E8F0", borderRadius: 8, fontSize: 12 }}
         />
-        <Area type="monotone" dataKey="revenue" stroke="#1B2E5E" strokeWidth={2.5}
-          fill="url(#rev)" dot={false} activeDot={{ r: 4, fill: "#1B2E5E" }} />
+        <Area type="monotone" dataKey="revenue" stroke="#18181B" strokeWidth={2.5}
+          fill="url(#rev)" dot={false} activeDot={{ r: 4, fill: "#18181B" }} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -46,7 +46,7 @@ export function EnrollmentsBarChart({ data }: { data: MonthlyRevenue[] }) {
           contentStyle={{ background: "#fff", border: "1px solid #E2E8F0", borderRadius: 8, fontSize: 12 }}
         />
         <Legend wrapperStyle={{ fontSize: 11 }} />
-        <Bar dataKey="students" name="New Students" fill="#2E4A97" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="students" name="New Students" fill="#3F3F46" radius={[4, 4, 0, 0]} />
         <Bar dataKey="orders"   name="Orders"       fill="#0D9488" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>

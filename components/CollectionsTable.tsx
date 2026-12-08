@@ -64,7 +64,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
     <button
       onClick={() => setFilter(f)}
       className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-      style={{ background: filter === f ? "#1B2E5E" : "#EEF2F7", color: filter === f ? "#fff" : "#475569" }}
+      style={{ background: filter === f ? "#18181B" : "#EEF2F7", color: filter === f ? "#fff" : "#475569" }}
     >
       {label}
     </button>
@@ -122,7 +122,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                     <span className="text-xs font-semibold text-slate-300 w-5 text-right pt-2.5 shrink-0">{idx + 1}</span>
                     <div
                       className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-                      style={{ background: overdue ? "#B91C1C" : "#1B2E5E" }}
+                      style={{ background: overdue ? "#B91C1C" : "#18181B" }}
                     >
                       {initials(p.name)}
                     </div>
@@ -191,13 +191,13 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="text-lg font-bold" style={{ color: overdue ? "#DC2626" : "#1B2E5E" }}>
+                    <p className="text-lg font-bold" style={{ color: overdue ? "#DC2626" : "#18181B" }}>
                       ${fmtMoney(p.owed)} <span className="text-xs font-medium text-slate-400">CAD left</span>
                     </p>
                     <p className="text-xs text-slate-400">
                       next due {fmtDue(p.nextDue)}{p.finalDue && p.finalDue !== p.nextDue ? ` · ends ${fmtDue(p.finalDue)}` : ""}
                     </p>
-                    <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-medium" style={{ color: "#1B2E5E" }}>
+                    <span className="inline-flex items-center gap-1 mt-1.5 text-xs font-medium" style={{ color: "#18181B" }}>
                       {p.remainingCount} payment{p.remainingCount === 1 ? "" : "s"} left
                       <ChevronDown size={13} className="transition-transform" style={{ transform: isOpen ? "rotate(180deg)" : "none" }} />
                     </span>
@@ -232,7 +232,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                       </div>
                     </div>
                     {p.primaryOrderId && (
-                      <Link href={`/orders/${p.primaryOrderId}`} className="inline-block mt-2 text-xs font-medium underline" style={{ color: "#1B2E5E" }}>
+                      <Link href={`/orders/${p.primaryOrderId}`} className="inline-block mt-2 text-xs font-medium underline" style={{ color: "#18181B" }}>
                         Open full order →
                       </Link>
                     )}

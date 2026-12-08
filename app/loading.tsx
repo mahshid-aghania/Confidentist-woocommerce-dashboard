@@ -6,7 +6,7 @@ export default function Loading() {
       <div className="flex items-center gap-3 mb-6">
         <span
           className="inline-block w-5 h-5 rounded-full border-2 animate-spin"
-          style={{ borderColor: "#CBD5E1", borderTopColor: "#2E4A97" }}
+          style={{ borderColor: "#CBD5E1", borderTopColor: "#3F3F46" }}
         />
         <span className="text-sm font-medium" style={{ color: "#64748B" }}>Loading…</span>
       </div>

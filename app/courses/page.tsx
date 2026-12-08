@@ -12,9 +12,9 @@ export default async function CoursesPage() {
       {/* Summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Courses Offered",  value: courses.length.toString(), icon: BookOpen,    color: "#1B2E5E" },
+          { label: "Courses Offered",  value: courses.length.toString(), icon: BookOpen,    color: "#18181B" },
           { label: "Total Revenue",    value: `$${(totalRevenue/1000).toFixed(0)}k`, icon: DollarSign, color: "#0D9488" },
-          { label: "Total Sold",       value: totalSold.toString(),       icon: TrendingUp,  color: "#2E4A97" },
+          { label: "Total Sold",       value: totalSold.toString(),       icon: TrendingUp,  color: "#3F3F46" },
           { label: "Active Students",  value: totalActive.toString(),     icon: Users,       color: "#F59E0B" },
         ].map(({ label, value, icon: Icon, color }) => (
           <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E2E8F0" }}>

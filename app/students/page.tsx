@@ -4,7 +4,7 @@ import { Users, UserCheck, UserX } from "lucide-react";
 
 const statusStyle: Record<string, { bg: string; color: string }> = {
   active:    { bg: "#DCFCE7", color: "#15803D" },
-  completed: { bg: "#DBEAFE", color: "#1D4ED8" },
+  completed: { bg: "#DBEAFE", color: "#18181B" },
   inactive:  { bg: "#F1F5F9", color: "#64748B" },
 };
 
@@ -33,7 +33,7 @@ export default async function StudentsPage({
       {/* Stats */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "Active Students",    value: active,    icon: Users,     color: "#1B2E5E" },
+          { label: "Active Students",    value: active,    icon: Users,     color: "#18181B" },
           { label: "Completed",          value: completed, icon: UserCheck, color: "#0D9488" },
           { label: "Inactive / Refunded",value: inactive,  icon: UserX,     color: "#94A3B8" },
         ].map(({ label, value, icon: Icon, color }) => (
@@ -77,7 +77,7 @@ export default async function StudentsPage({
                       <div className="flex items-center gap-3">
                         <div
                           className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
-                          style={{ background: "#1B2E5E" }}
+                          style={{ background: "#18181B" }}
                         >
                           {s.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
                         </div>
@@ -92,7 +92,7 @@ export default async function StudentsPage({
                       <div className="flex flex-wrap gap-1">
                         {s.courses.map(c => (
                           <span key={c} className="text-xs px-2 py-0.5 rounded-full font-medium"
-                            style={{ background: "#E8EDF8", color: "#1B2E5E" }}>
+                            style={{ background: "#F4F4F5", color: "#18181B" }}>
                             {c}
                           </span>
                         ))}
@@ -123,7 +123,7 @@ export default async function StudentsPage({
               <Link
                 href={`/students?page=${page - 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#1B2E5E" }}
+                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
               >
                 ← Prev
               </Link>
@@ -133,7 +133,7 @@ export default async function StudentsPage({
               <Link
                 href={`/students?page=${page + 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#1B2E5E" }}
+                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
               >
                 Next →
               </Link>

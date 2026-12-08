@@ -6,10 +6,10 @@ import type { OrderNote } from "@/lib/db";
 export default function OrderNotes({ notes }: { notes: OrderNote[] }) {
   if (!notes.length) return null;
   return (
-    <section className="rounded-2xl bg-white overflow-hidden fade-up" style={{ border: "1px solid #E6EAF2", boxShadow: "0 1px 2px rgba(15,29,62,0.04), 0 8px 24px -16px rgba(15,29,62,0.18)" }}>
+    <section className="rounded-2xl bg-white overflow-hidden fade-up" style={{ border: "1px solid #E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
       <div className="flex items-center gap-2 px-5 py-3.5" style={{ borderBottom: "1px solid #F1F5F9" }}>
-        <StickyNote size={17} style={{ color: "#1B2E5E" }} aria-hidden="true" />
-        <h2 className="font-semibold" style={{ color: "#0F172A", fontSize: 15 }}>Notes</h2>
+        <StickyNote size={17} style={{ color: "#18181B" }} aria-hidden="true" />
+        <h2 className="font-semibold" style={{ color: "#09090B", fontSize: 15 }}>Notes</h2>
         <span className="ml-auto text-xs" style={{ color: "#64748B" }}>{notes.length} note{notes.length === 1 ? "" : "s"}</span>
       </div>
       <ul>

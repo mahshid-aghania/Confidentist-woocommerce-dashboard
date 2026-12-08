@@ -11,7 +11,7 @@ function k(v: number) {
 }
 const money = (v: number) => `$${v.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const tooltipStyle = { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(15,29,62,0.08)" } as const;
+const tooltipStyle = { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(9,9,11,0.08)" } as const;
 
 export type MonthPoint = { month: string; scheduled: number; overdue: number };
 export type AgingPoint = { bucket: string; amount: number; people: number };
@@ -23,8 +23,8 @@ export function MonthlyCollections({ data }: { data: MonthPoint[] }) {
       <BarChart data={data} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barCategoryGap={data.length > 8 ? "18%" : "32%"}>
         <defs>
           <linearGradient id="gScheduled" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#3B5BA9" />
-            <stop offset="100%" stopColor="#2E4A97" />
+            <stop offset="0%" stopColor="#52525B" />
+            <stop offset="100%" stopColor="#3F3F46" />
           </linearGradient>
           <linearGradient id="gOverdue" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#F26A6A" />
@@ -35,7 +35,7 @@ export function MonthlyCollections({ data }: { data: MonthPoint[] }) {
         <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} interval={0} />
         <YAxis tickFormatter={k} tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} width={48} />
         <Tooltip
-          cursor={{ fill: "rgba(46,74,151,0.05)" }}
+          cursor={{ fill: "rgba(63,63,70,0.05)" }}
           contentStyle={tooltipStyle}
           formatter={(v: number, n) => [money(v), n === "overdue" ? "Overdue" : "Scheduled"]}
         />
