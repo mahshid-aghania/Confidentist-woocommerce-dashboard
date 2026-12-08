@@ -4,7 +4,7 @@ import { fetchOrdersPage, monthOptions, monthToRange, type OrdersQuery } from "@
 import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
 import WcOrdersClient from "./WcOrdersClient";
-import { mergedInto, mergeGroupOf, mergedName, MERGE_GROUPS } from "@/lib/merged-orders";
+import { mergedInto, mergeGroupOf, mergedName, MERGE_GROUPS, HIDDEN_ORDERS, isHiddenOrder } from "@/lib/merged-orders";
 import OverdueBanner from "./OverdueBanner";
 
 export const dynamic = "force-dynamic";
@@ -63,12 +63,13 @@ export default async function WcOrdersPage({
   if (result) {
     const before = result.orders.length;
     result.orders = result.orders
-      .filter((o) => !mergedInto(o.number))
+      // Typing an order number still finds a hidden order.
+      .filter((o) => !mergedInto(o.number) && (!isHiddenOrder(o.number) || String(o.number) === customerRaw.trim()))
       .map((o) => {
         const g = mergeGroupOf(o.number);
-        return g ? { ...o, customerName: mergedName(g) } : o;
+        return g ? { ...o, customerName: mergedName(g, o.customerName) } : o;
       });
-    if (!month && !customerRaw) result.total = Math.max(0, result.total - MERGE_GROUPS.reduce((s, g) => s + g.parts.length, 0));
+    if (!month && !customerRaw) result.total = Math.max(0, result.total - MERGE_GROUPS.reduce((s, g) => s + g.parts.length, 0) - Object.keys(HIDDEN_ORDERS).length);
     else result.total = Math.max(0, result.total - (before - result.orders.length));
   }
 
