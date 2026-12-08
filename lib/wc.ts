@@ -9,6 +9,20 @@ const CS = process.env.WC_CONSUMER_SECRET || "";
 const UA =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
+// The store rate-limits bursts (HTTP 429 "Temporarily Unavailable"). Retry a few times
+// with a short back-off instead of failing the whole page.
+async function fetchStore(url: string): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, {
+      headers: { "User-Agent": UA, Accept: "application/json" },
+      cache: "no-store",
+    });
+    if ((res.status !== 429 && res.status !== 503) || attempt >= 3) return res;
+    const wait = Number(res.headers.get("retry-after")) * 1000 || 600 * (attempt + 1);
+    await new Promise((r) => setTimeout(r, Math.min(wait, 3000)));
+  }
+}
+
 export async function wc(
   path: string,
   params: Record<string, string | number> = {},
@@ -19,10 +33,7 @@ export async function wc(
   url.searchParams.set("consumer_secret", CS);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
 
-  const res = await fetch(url.toString(), {
-    headers: { "User-Agent": UA, Accept: "application/json" },
-    cache: "no-store",
-  });
+  const res = await fetchStore(url.toString());
   const text = await res.text();
   let json: any;
   try {
@@ -55,10 +66,7 @@ export async function wcListWithMeta(
   url.searchParams.set("consumer_secret", CS);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
 
-  const res = await fetch(url.toString(), {
-    headers: { "User-Agent": UA, Accept: "application/json" },
-    cache: "no-store",
-  });
+  const res = await fetchStore(url.toString());
   const text = await res.text();
   let json: any;
   try {

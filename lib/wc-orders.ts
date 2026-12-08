@@ -232,12 +232,21 @@ async function mergedPage(
   order: "asc" | "desc",
 ): Promise<{ orders: OrderRow[]; total: number; totalPages: number; scanned: boolean }> {
   const s = [...site].sort((a, b) => (a.dateISO < b.dateISO ? 1 : a.dateISO > b.dateISO ? -1 : 0)); // newest first
-  const counts = await Promise.all([
-    wcListWithMeta("orders", { ...baseParams(q), per_page: 1, page: 1 }),
-    ...s.map((r) => wcListWithMeta("orders", { ...baseParams(q), after: r.dateISO, per_page: 1, page: 1 })),
-  ]);
-  const wooTotal = counts[0].total;
-  const newer = counts.slice(1).map((c) => c.total); // WooCommerce orders newer than each website order
+  // How many WooCommerce orders are newer than each website order. This used to be one
+  // count request per website order, all at once, which tripped the store's rate limit
+  // (429) and failed the whole page. Now: the dates of the WooCommerce orders newer than
+  // the oldest website order, fetched a page at a time, then counted here.
+  const wooTotal = (await wcListWithMeta("orders", { ...baseParams(q), _fields: "id", per_page: 1, page: 1 })).total;
+  const oldest = s[s.length - 1].dateISO;
+  const datesParams = { ...baseParams(q), _fields: "date_created", after: oldest, per_page: 100, orderby: "date", order: "desc" };
+  const first = await wcListWithMeta("orders", { ...datesParams, page: 1 });
+  const wooDates: string[] = first.data.map((o: any) => String(o.date_created || ""));
+  for (let p = 2; p <= (first.totalPages || 1); p++) {
+    const r = await wcListWithMeta("orders", { ...datesParams, page: p });
+    wooDates.push(...r.data.map((o: any) => String(o.date_created || "")));
+  }
+  // WooCommerce's `after` is exclusive, so count strictly newer dates (same clock/format).
+  const newer = s.map((r) => wooDates.filter((d) => d > r.dateISO).length);
   const desc = order === "desc";
   const ranked = (desc ? s : [...s].reverse()).map((r, i) => {
     const j = desc ? i : s.length - 1 - i;
