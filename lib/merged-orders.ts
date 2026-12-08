@@ -7,7 +7,7 @@
 export type MergeGroup = {
   main: string; // order number shown in the dashboard
   parts: string[]; // order numbers folded into it
-  student: string; // who the course is for
+  student?: string; // who the course is for; omit when it is the order's own customer
   studentEmail?: string;
   studentPhone?: string;
   payer?: string; // who placed/paid the main order, when different
@@ -25,7 +25,23 @@ export const MERGE_GROUPS: MergeGroup[] = [
     summary:
       "One AFK Comprehensive Feb 2027 registration for Manpreet Kaur: deposit $1,424.70 paid on this order by Gurjeet Singh Bhangu (Aug 13), balance $3,724.32 paid by Manpreet Kaur on order #58681 (Sep 18). Paid in full.",
   },
+  {
+    main: "57924",
+    parts: ["57913"],
+    summary:
+      "Registered twice by mistake: order #57913 (installment plan) was refunded except $88.69 and its payments cancelled; the course was paid in full ($5,061.45) on this order. Settled, nothing owed.",
+  },
 ];
+
+// Orders kept in WooCommerce but hidden from the dashboard's order list
+// (staff decision on the printed Partially Paid sheet, Dec 2026). Still
+// reachable by search and by URL.
+export const HIDDEN_ORDERS: Record<string, string> = {
+  "43886": "Withdrawn — nothing owed",
+  "43909": "Withdrawn — nothing owed",
+  "58309": "Internal test order",
+};
+export const isHiddenOrder = (n: string | number) => Object.prototype.hasOwnProperty.call(HIDDEN_ORDERS, String(n));
 
 const byPart = new Map<string, MergeGroup>();
 const byMain = new Map<string, MergeGroup>();
@@ -39,4 +55,7 @@ export const mergedInto = (n: string | number) => byPart.get(String(n)) || null;
 /** The group an order number heads (as the main order), if any. */
 export const mergeGroupOf = (n: string | number) => byMain.get(String(n)) || null;
 /** Name to show for a main order: the student, plus who paid when different. */
-export const mergedName = (g: MergeGroup) => (g.payer ? `${g.student} (paid by ${g.payer})` : g.student);
+export const mergedName = (g: MergeGroup, fallback = "") => {
+  const who = g.student || fallback;
+  return g.payer ? `${who} (paid by ${g.payer})` : who;
+};

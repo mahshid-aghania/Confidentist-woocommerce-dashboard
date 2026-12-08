@@ -250,7 +250,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                 </span>
               </h1>
               <p className="mt-1.5" style={{ color: C.slate, fontSize: 15 }}>
-                {group ? mergedName(group) : row.customerName}{row.customerId ? ` · Customer #${row.customerId}` : ""} · Registered {row.dateLabel}
+                {group ? mergedName(group, row.customerName) : row.customerName}{row.customerId ? ` · Customer #${row.customerId}` : ""} · Registered {row.dateLabel}
               </p>
               {group && (
                 <p className="mt-2 rounded-lg px-3 py-2" style={{ background: "#EFF6FF", color: "#1E3A8A", fontSize: 13.5, maxWidth: 760 }}>
@@ -287,7 +287,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           <Card title="Student Information" icon={User}>
             <div className="px-5 py-4 space-y-3">
               <div>
-                <p className="font-semibold" style={{ color: C.ink, fontSize: 16 }}>{group ? group.student : row.customerName}</p>
+                <p className="font-semibold" style={{ color: C.ink, fontSize: 16 }}>{group?.student || row.customerName}</p>
                 {group?.payer
                   ? <p style={{ color: C.slate, fontSize: 13 }}>Paid by {group.payer}{row.customerId ? ` · Customer ID #${row.customerId}` : ""}</p>
                   : row.customerId ? <p style={{ color: C.slate, fontSize: 13 }}>Customer ID #{row.customerId}</p> : null}

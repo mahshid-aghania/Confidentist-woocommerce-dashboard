@@ -220,11 +220,11 @@ export async function searchOrders(raw: string, limit = 12): Promise<SearchHit[]
     cands.delete(k);
     const main = cands.get(g.main);
     if (main) { main.notes.push(...c.notes); main.courses = [...new Set([...main.courses, ...c.courses])]; main.email ||= c.email; continue; }
-    cands.set(g.main, { ...c, orderNumber: g.main, href: `/wc-orders/${g.main}`, name: mergedName(g) });
+    cands.set(g.main, { ...c, orderNumber: g.main, href: `/wc-orders/${g.main}`, name: mergedName(g, c.name) });
   }
   for (const c of cands.values()) {
     const g = mergeGroupOf(c.orderNumber);
-    if (g) c.name = mergedName(g);
+    if (g) c.name = mergedName(g, c.name);
   }
 
   return [...cands.values()]
