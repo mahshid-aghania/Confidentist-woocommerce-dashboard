@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default function MetricCard({
-  title, value, sub, icon: Icon, trend, trendValue, accent = "#1B2E5E"
+  title, value, sub, icon: Icon, trend, trendValue, accent = "#18181B"
 }: Props) {
   const trendColor = trend === "up" ? "#10B981" : trend === "down" ? "#EF4444" : "#94A3B8";
   const trendBg   = trend === "up" ? "#DCFCE7"  : trend === "down" ? "#FEE2E2"  : "#F1F5F9";

@@ -7,7 +7,7 @@ export default function SettingsPage() {
       <SyncPanel />
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
         <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
-          <Globe size={16} style={{ color: "#1B2E5E" }} />
+          <Globe size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">WooCommerce Connection</h3>
         </div>
         <div className="p-6 space-y-4">
@@ -28,7 +28,7 @@ export default function SettingsPage() {
           ))}
           <button
             className="px-5 py-2 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ background: "#1B2E5E" }}
+            style={{ background: "#18181B" }}
           >
             Save Connection
           </button>
@@ -37,7 +37,7 @@ export default function SettingsPage() {
 
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
         <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
-          <Bell size={16} style={{ color: "#1B2E5E" }} />
+          <Bell size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">Notifications</h3>
         </div>
         <div className="p-6 space-y-4">
@@ -51,7 +51,7 @@ export default function SettingsPage() {
               <span className="text-sm text-slate-600">{item}</span>
               <div
                 className="w-10 h-5 rounded-full relative cursor-pointer"
-                style={{ background: "#1B2E5E" }}
+                style={{ background: "#18181B" }}
               >
                 <div className="absolute right-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow" />
               </div>
@@ -62,7 +62,7 @@ export default function SettingsPage() {
 
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
         <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
-          <Shield size={16} style={{ color: "#1B2E5E" }} />
+          <Shield size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">Admin Account</h3>
         </div>
         <div className="p-6 space-y-4">
@@ -83,7 +83,7 @@ export default function SettingsPage() {
           ))}
           <button
             className="px-5 py-2 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ background: "#1B2E5E" }}
+            style={{ background: "#18181B" }}
           >
             Update Account
           </button>

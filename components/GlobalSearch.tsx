@@ -137,13 +137,13 @@ export default function GlobalSearch() {
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(h)}
                   className="w-full text-left px-4 py-3 flex gap-3 items-start"
-                  style={{ background: i === active ? "#EFF6FF" : undefined, borderTop: i ? "1px solid #F1F5F9" : undefined }}
+                  style={{ background: i === active ? "#F4F4F5" : undefined, borderTop: i ? "1px solid #F1F5F9" : undefined }}
                   role="option"
                   aria-selected={i === active}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold" style={{ color: "#2271B1" }}>#{h.orderNumber}</span>
+                      <span className="text-sm font-semibold" style={{ color: "#18181B" }}>#{h.orderNumber}</span>
                       <span className="text-sm font-medium text-slate-800 truncate">{h.name || "—"}</span>
                       <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: h.source === "Website" ? "#EEF2FF" : "#F1F5F9", color: h.source === "Website" ? "#4338CA" : "#475569" }}>
                         {h.source}
@@ -178,7 +178,7 @@ export default function GlobalSearch() {
               type="button"
               onClick={() => go()}
               className="w-full text-left px-4 py-2.5 text-xs font-medium"
-              style={{ borderTop: "1px solid #E2E8F0", color: "#2271B1", background: active === hits.length ? "#EFF6FF" : "#F8FAFC" }}
+              style={{ borderTop: "1px solid #E2E8F0", color: "#18181B", background: active === hits.length ? "#F4F4F5" : "#F8FAFC" }}
             >
               See all matches in WC Orders →
             </button>

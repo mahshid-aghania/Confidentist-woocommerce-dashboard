@@ -21,7 +21,7 @@ export default async function AnalyticsPage() {
       {/* Summary */}
       <div className="grid grid-cols-3 gap-4">
         {[
-          { label: "YTD Revenue",       value: fmtRevenue(totalRevenue), color: "#1B2E5E" },
+          { label: "YTD Revenue",       value: fmtRevenue(totalRevenue), color: "#18181B" },
           { label: "YTD Orders",        value: totalOrders.toLocaleString(), color: "#0D9488" },
           { label: "New Students YTD",  value: totalNew.toLocaleString(), color: "#F59E0B" },
         ].map(({ label, value, color }) => (
@@ -67,7 +67,7 @@ export default async function AnalyticsPage() {
               {[...monthlyRevenue].reverse().map((m) => (
                 <tr key={m.month} className="hover:bg-slate-50 transition-colors">
                   <td className="px-5 py-3 text-xs font-semibold text-slate-700">{m.month}</td>
-                  <td className="px-5 py-3 text-xs font-semibold" style={{ color: "#1B2E5E" }}>
+                  <td className="px-5 py-3 text-xs font-semibold" style={{ color: "#18181B" }}>
                     ${m.revenue.toLocaleString()}
                   </td>
                   <td className="px-5 py-3 text-xs text-slate-600">{m.orders}</td>

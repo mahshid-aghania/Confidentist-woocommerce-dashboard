@@ -51,8 +51,8 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
       <AutoRefresh seconds={60} />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: "#0F1D3E" }}>
-            <Zap size={22} style={{ color: "#2E4A97" }} /> Recent Payments
+          <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: "#09090B" }}>
+            <Zap size={22} style={{ color: "#3F3F46" }} /> Recent Payments
           </h1>
           <p className="text-sm mt-1" style={{ color: "#64748B" }}>
             Every successful Stripe payment in the last {days} day{days === 1 ? "" : "s"}, read live from Stripe, and
@@ -66,7 +66,7 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
               href={`/recent-payments?days=${d}`}
               className="px-3 py-1.5 rounded-lg text-sm font-medium border"
               style={d === days
-                ? { background: "#0F1D3E", color: "#fff", borderColor: "#0F1D3E" }
+                ? { background: "#09090B", color: "#fff", borderColor: "#09090B" }
                 : { background: "#fff", color: "#334155", borderColor: "#E2E8F0" }}
             >
               {d === 1 ? "24 h" : `${d} days`}
@@ -83,7 +83,7 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
         <>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
-              { icon: Wallet, label: "Payments", value: `${payments.length}`, sub: `$${money(total)} collected`, color: "#2E4A97" },
+              { icon: Wallet, label: "Payments", value: `${payments.length}`, sub: `$${money(total)} collected`, color: "#3F3F46" },
               { icon: CheckCircle2, label: "Real-time", value: `${count("realtime")}`, sub: "recorded automatically", color: "#16A34A" },
               { icon: RefreshCw, label: "Missed by webhook", value: `${missed}`, sub: "fixed by the live check", color: "#EA580C" },
               { icon: AlertTriangle, label: "Not linked", value: `${count("unmatched")}`, sub: "need a look", color: "#DC2626" },
@@ -92,7 +92,7 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "#64748B" }}>
                   <Icon size={15} style={{ color }} /> {label}
                 </div>
-                <div className="text-2xl font-bold mt-1" style={{ color: "#0F1D3E" }}>{value}</div>
+                <div className="text-2xl font-bold mt-1" style={{ color: "#09090B" }}>{value}</div>
                 <div className="text-xs mt-0.5" style={{ color: "#64748B" }}>{sub}</div>
               </div>
             ))}
@@ -122,10 +122,10 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
                     <tr key={p.chargeId} className="border-t align-top" style={{ borderColor: "#F1F5F9" }}>
                       <td className="px-4 py-3 whitespace-nowrap" style={{ color: "#334155" }}>{when(p.createdISO)}</td>
                       <td className="px-4 py-3">
-                        <div className="font-medium" style={{ color: "#0F1D3E" }}>{p.name || "—"}</div>
+                        <div className="font-medium" style={{ color: "#09090B" }}>{p.name || "—"}</div>
                         <div className="text-xs" style={{ color: "#64748B" }}>{p.email || "no email"}</div>
                       </td>
-                      <td className="px-4 py-3 text-right whitespace-nowrap font-medium" style={{ color: "#0F1D3E" }}>
+                      <td className="px-4 py-3 text-right whitespace-nowrap font-medium" style={{ color: "#09090B" }}>
                         {p.refunded ? <s>${money(p.amount)}</s> : `$${money(p.amount)}`}
                         <div className="text-xs font-normal" style={{ color: "#64748B" }}>{p.currency}{p.refunded ? " · refunded" : ""}</div>
                       </td>
@@ -135,7 +135,7 @@ export default async function RecentPaymentsPage({ searchParams }: { searchParam
                       </td>
                       <td className="px-4 py-3" style={{ color: "#334155" }}>
                         {p.orderNumber ? (
-                          <Link href={`/wc-orders?customer=${encodeURIComponent(p.orderNumber)}`} className="font-medium underline" style={{ color: "#2E4A97" }}>
+                          <Link href={`/wc-orders?customer=${encodeURIComponent(p.orderNumber)}`} className="font-medium underline" style={{ color: "#3F3F46" }}>
                             #{p.orderNumber}
                           </Link>
                         ) : "—"}

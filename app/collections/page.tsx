@@ -82,11 +82,11 @@ export default async function CollectionsPage() {
 
   const split = [
     { name: "Overdue", value: Math.round(totals.overdue), color: "#DC2626" },
-    { name: "Upcoming", value: Math.round(totals.owed - totals.overdue), color: "#2E4A97" },
+    { name: "Upcoming", value: Math.round(totals.owed - totals.overdue), color: "#3F3F46" },
   ];
 
   const cards = [
-    { label: "People who owe", value: String(totals.people), sub: `${totals.remainingCount} payments left`, color: "#2E4A97", icon: Users },
+    { label: "People who owe", value: String(totals.people), sub: `${totals.remainingCount} payments left`, color: "#3F3F46", icon: Users },
     { label: "Due by Dec 31", value: `$${money0(totals.dueByCutoff)}`, sub: "within target window", color: "#B45309", icon: CalendarClock },
     { label: "Already overdue", value: `$${money0(totals.overdue)}`, sub: `${overdueCount} people past due`, color: "#DC2626", icon: AlertTriangle },
     { label: "Total remaining", value: `$${money0(totals.owed)}`, sub: "all unpaid payments", color: "#0D9488", icon: Wallet },
@@ -98,11 +98,11 @@ export default async function CollectionsPage() {
       {/* ── Hero ───────────────────────────────────────────────── */}
       <div
         className="relative rounded-2xl px-6 py-6 overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #0B1733 0%, #16295B 45%, #2E4A97 100%)" }}
+        style={{ background: "linear-gradient(135deg, #09090B 0%, #18181B 45%, #3F3F46 100%)" }}
       >
         <div
           className="absolute -top-24 -right-20 w-72 h-72 rounded-full opacity-20 pointer-events-none"
-          style={{ background: "radial-gradient(circle, #4C9BE8 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, #A1A1AA 0%, transparent 70%)" }}
         />
         <div className="relative flex items-start justify-between gap-6 flex-wrap">
           <div className="max-w-xl">
@@ -164,7 +164,7 @@ export default async function CollectionsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E9EEF5" }}>
           <div className="flex items-center gap-2 mb-1">
-            <TrendingUp size={15} style={{ color: "#2E4A97" }} />
+            <TrendingUp size={15} style={{ color: "#3F3F46" }} />
             <h2 className="text-sm font-semibold text-slate-700">Expected collections by month</h2>
           </div>
           <p className="text-xs text-slate-400 mb-3">Every remaining payment, by its due month — overdue shown in red.</p>

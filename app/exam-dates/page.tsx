@@ -9,7 +9,7 @@ const exams = [
     capacity: 120,
     location: "NDEB Exam Centre, Ottawa",
     type: "AFK",
-    color: "#1B2E5E",
+    color: "#18181B",
     status: "Upcoming",
   },
   {
@@ -31,7 +31,7 @@ const exams = [
     capacity: 100,
     location: "NDEB Exam Centre, Vancouver",
     type: "ACJ",
-    color: "#2E4A97",
+    color: "#3F3F46",
     status: "Scheduled",
   },
   {
@@ -42,7 +42,7 @@ const exams = [
     capacity: 90,
     location: "Online — Zoom",
     type: "OSCE",
-    color: "#4C6EC4",
+    color: "#52525B",
     status: "Upcoming",
   },
   {
@@ -75,7 +75,7 @@ export default function ExamDatesPage() {
       {/* Banner */}
       <div
         className="rounded-xl px-6 py-5"
-        style={{ background: "linear-gradient(135deg, #0F1D3E 0%, #1B2E5E 100%)" }}
+        style={{ background: "linear-gradient(135deg, #09090B 0%, #18181B 100%)" }}
       >
         <p className="text-blue-300 text-xs font-medium uppercase tracking-widest mb-1">NDEB Exam Schedule</p>
         <h2 className="text-white text-xl font-bold">Upcoming Exam Dates</h2>
@@ -88,7 +88,7 @@ export default function ExamDatesPage() {
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {exams.map((exam) => {
           const fillPct = Math.round((exam.registered / exam.capacity) * 100);
-          const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#1D4ED8" : "#B45309";
+          const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#18181B" : "#B45309";
           const statusBg    = exam.status === "Open" ? "#DCFCE7"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FEF3C7";
           return (
             <div key={exam.name} className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
@@ -165,7 +165,7 @@ export default function ExamDatesPage() {
             <tbody className="divide-y" style={{ borderColor: "#F8FAFC" }}>
               {[...exams].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map((exam) => {
                 const fillPct = Math.round((exam.registered / exam.capacity) * 100);
-                const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#1D4ED8" : "#B45309";
+                const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#18181B" : "#B45309";
                 const statusBg    = exam.status === "Open" ? "#DCFCE7"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FEF3C7";
                 return (
                   <tr key={exam.name} className="hover:bg-slate-50 transition-colors">

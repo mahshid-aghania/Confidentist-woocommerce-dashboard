@@ -4,7 +4,7 @@ import { ShoppingCart, DollarSign, RefreshCw, Clock, AlertTriangle, CreditCard }
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
   completed:  { bg: "#DCFCE7", color: "#15803D", label: "Completed"  },
-  processing: { bg: "#DBEAFE", color: "#1D4ED8", label: "Processing" },
+  processing: { bg: "#DBEAFE", color: "#18181B", label: "Processing" },
   refunded:   { bg: "#FEE2E2", color: "#DC2626", label: "Refunded"   },
   pending:    { bg: "#FEF3C7", color: "#B45309", label: "Pending"    },
 };
@@ -34,7 +34,7 @@ export default async function OrdersPage({
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          { label: "Total Revenue",    value: `$${total.toLocaleString()}`, icon: DollarSign,   color: "#1B2E5E" },
+          { label: "Total Revenue",    value: `$${total.toLocaleString()}`, icon: DollarSign,   color: "#18181B" },
           { label: "Completed",        value: completed.toLocaleString(),   icon: ShoppingCart,  color: "#0D9488" },
           { label: "Processing",       value: processing.toLocaleString(),  icon: Clock,         color: "#F59E0B" },
           { label: "Refunded",         value: refunded.toLocaleString(),    icon: RefreshCw,     color: "#EF4444" },
@@ -101,7 +101,7 @@ export default async function OrdersPage({
                       <Link
                         href={`/orders/${o.id}`}
                         className="text-xs font-semibold hover:underline"
-                        style={{ color: "#1B2E5E" }}
+                        style={{ color: "#18181B" }}
                       >
                         {o.orderId}
                       </Link>
@@ -118,7 +118,7 @@ export default async function OrdersPage({
                     <td className="px-5 py-3.5 text-xs text-slate-400">{o.date}</td>
                     <td className="px-5 py-3.5">
                       <div className="flex flex-col gap-1" title={o.productName || o.course}>
-                        <span className="text-xs px-2 py-0.5 rounded-full font-medium w-fit" style={{ background: "#E8EDF8", color: "#1B2E5E" }}>
+                        <span className="text-xs px-2 py-0.5 rounded-full font-medium w-fit" style={{ background: "#F4F4F5", color: "#18181B" }}>
                           {o.course}
                         </span>
                         {o.variation && o.variation !== "Standard" && (
@@ -166,7 +166,7 @@ export default async function OrdersPage({
               <Link
                 href={`/orders?page=${page - 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#1B2E5E" }}
+                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
               >
                 ← Prev
               </Link>
@@ -178,7 +178,7 @@ export default async function OrdersPage({
               <Link
                 href={`/orders?page=${page + 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#1B2E5E" }}
+                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
               >
                 Next →
               </Link>

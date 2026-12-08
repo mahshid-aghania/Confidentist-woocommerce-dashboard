@@ -71,7 +71,7 @@ export default function SendLinkDialog(props: Props) {
         type="button"
         onClick={() => setOpen(true)}
         className="inline-flex items-center gap-1.5 rounded-lg font-semibold"
-        style={{ minHeight: 40, padding: "0 12px", background: "#175CD3", color: "#fff", fontSize: 13 }}
+        style={{ minHeight: 40, padding: "0 12px", background: "#18181B", color: "#fff", fontSize: 13 }}
       >
         <Mail size={15} /> Send link
       </button>
@@ -89,8 +89,8 @@ export default function SendLinkDialog(props: Props) {
             style={{ background: "#fff", borderRadius: 14, width: "100%", maxWidth: 520, boxShadow: "0 20px 60px rgba(16,29,67,0.3)", textAlign: "left" }}
           >
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "16px 20px", borderBottom: "1px solid #EAECF0" }}>
-              <Mail size={18} style={{ color: "#101F43" }} />
-              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#202B3A" }}>Send payment link</h3>
+              <Mail size={18} style={{ color: "#09090B" }} />
+              <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#18181B" }}>Send payment link</h3>
               <button onClick={close} aria-label="Close" style={{ marginLeft: "auto", background: "none", border: "none", cursor: "pointer", color: "#475467" }}>
                 <X size={18} />
               </button>
@@ -102,22 +102,22 @@ export default function SendLinkDialog(props: Props) {
                 Confirm the details below, then send the secure Stripe payment link to the student. Sending an email never charges a card or marks anything paid.
               </p>
               <dl style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "7px 12px", margin: 0, fontSize: 14 }}>
-                <dt style={{ color: "#475467" }}>Student</dt><dd style={{ margin: 0, color: "#202B3A", fontWeight: 500 }}>{customerName}</dd>
-                <dt style={{ color: "#475467" }}>Email</dt><dd style={{ margin: 0, color: "#202B3A", fontWeight: 500 }}>{email}</dd>
-                <dt style={{ color: "#475467" }}>Course</dt><dd style={{ margin: 0, color: "#202B3A" }}>{course}</dd>
-                <dt style={{ color: "#475467" }}>Installment</dt><dd style={{ margin: 0, color: "#202B3A" }}>{instLabel}</dd>
-                <dt style={{ color: "#475467" }}>Amount</dt><dd style={{ margin: 0, color: "#202B3A", fontWeight: 600 }}>{amountLabel} CAD</dd>
-                <dt style={{ color: "#475467" }}>Due date</dt><dd style={{ margin: 0, color: "#202B3A" }}>{dueLabel}</dd>
+                <dt style={{ color: "#475467" }}>Student</dt><dd style={{ margin: 0, color: "#18181B", fontWeight: 500 }}>{customerName}</dd>
+                <dt style={{ color: "#475467" }}>Email</dt><dd style={{ margin: 0, color: "#18181B", fontWeight: 500 }}>{email}</dd>
+                <dt style={{ color: "#475467" }}>Course</dt><dd style={{ margin: 0, color: "#18181B" }}>{course}</dd>
+                <dt style={{ color: "#475467" }}>Installment</dt><dd style={{ margin: 0, color: "#18181B" }}>{instLabel}</dd>
+                <dt style={{ color: "#475467" }}>Amount</dt><dd style={{ margin: 0, color: "#18181B", fontWeight: 600 }}>{amountLabel} CAD</dd>
+                <dt style={{ color: "#475467" }}>Due date</dt><dd style={{ margin: 0, color: "#18181B" }}>{dueLabel}</dd>
               </dl>
 
               {/* Always-available fallbacks */}
               <div style={{ display: "flex", gap: 8, marginTop: 16, flexWrap: "wrap" }}>
                 <button onClick={() => copy(url, "link")} className="inline-flex items-center gap-1.5 rounded-lg font-semibold"
-                  style={{ minHeight: 40, padding: "0 12px", fontSize: 13, background: copied === "link" ? "#ECFDF3" : "#EFF4FF", color: copied === "link" ? "#067647" : "#175CD3", border: `1px solid ${copied === "link" ? "#86EFAC" : "#B2CCFF"}` }}>
+                  style={{ minHeight: 40, padding: "0 12px", fontSize: 13, background: copied === "link" ? "#ECFDF3" : "#F4F4F5", color: copied === "link" ? "#067647" : "#18181B", border: `1px solid ${copied === "link" ? "#86EFAC" : "#B2CCFF"}` }}>
                   {copied === "link" ? <Check size={15} /> : <Copy size={15} />}{copied === "link" ? "Copied" : "Copy link"}
                 </button>
                 <a href={url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-lg font-semibold"
-                  style={{ minHeight: 40, padding: "0 12px", fontSize: 13, color: "#175CD3", border: "1px solid #B2CCFF" }}>
+                  style={{ minHeight: 40, padding: "0 12px", fontSize: 13, color: "#18181B", border: "1px solid #B2CCFF" }}>
                   <ExternalLink size={14} /> Open
                 </a>
               </div>
@@ -141,10 +141,10 @@ export default function SendLinkDialog(props: Props) {
                   </div>
                   <label style={{ display: "block", marginTop: 12, fontSize: 12.5, color: "#475467", fontWeight: 600 }}>Email draft (copy &amp; paste)</label>
                   <textarea readOnly value={`Subject: ${result.draft.subject}\n\n${result.draft.text}`}
-                    style={{ width: "100%", height: 150, marginTop: 6, fontSize: 12.5, fontFamily: "ui-monospace,Menlo,monospace", padding: 10, border: "1px solid #D0D5DD", borderRadius: 8, color: "#202B3A" }} />
+                    style={{ width: "100%", height: 150, marginTop: 6, fontSize: 12.5, fontFamily: "ui-monospace,Menlo,monospace", padding: 10, border: "1px solid #D0D5DD", borderRadius: 8, color: "#18181B" }} />
                   <button onClick={() => copy(`Subject: ${result.draft.subject}\n\n${result.draft.text}`, "draft")}
                     className="inline-flex items-center gap-1.5 rounded-lg font-semibold"
-                    style={{ marginTop: 8, minHeight: 40, padding: "0 12px", fontSize: 13, background: copied === "draft" ? "#ECFDF3" : "#EFF4FF", color: copied === "draft" ? "#067647" : "#175CD3", border: `1px solid ${copied === "draft" ? "#86EFAC" : "#B2CCFF"}` }}>
+                    style={{ marginTop: 8, minHeight: 40, padding: "0 12px", fontSize: 13, background: copied === "draft" ? "#ECFDF3" : "#F4F4F5", color: copied === "draft" ? "#067647" : "#18181B", border: `1px solid ${copied === "draft" ? "#86EFAC" : "#B2CCFF"}` }}>
                     {copied === "draft" ? <Check size={15} /> : <Copy size={15} />}{copied === "draft" ? "Copied draft" : "Copy draft"}
                   </button>
                 </div>
@@ -159,7 +159,7 @@ export default function SendLinkDialog(props: Props) {
               {result.kind !== "sent" && (
                 <button onClick={send} disabled={result.kind === "sending"}
                   className="inline-flex items-center gap-2"
-                  style={{ minHeight: 40, padding: "0 18px", borderRadius: 8, border: "none", background: "#175CD3", color: "#fff", fontSize: 14, fontWeight: 600, cursor: result.kind === "sending" ? "default" : "pointer", opacity: result.kind === "sending" ? 0.7 : 1 }}>
+                  style={{ minHeight: 40, padding: "0 18px", borderRadius: 8, border: "none", background: "#18181B", color: "#fff", fontSize: 14, fontWeight: 600, cursor: result.kind === "sending" ? "default" : "pointer", opacity: result.kind === "sending" ? 0.7 : 1 }}>
                   {result.kind === "sending" ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />}
                   {result.kind === "sending" ? "Sending…" : result.kind === "not_configured" || result.kind === "error" ? "Try again" : "Send email"}
                 </button>

@@ -34,7 +34,7 @@ function shortDate(iso: string | null): string {
 const PLAN_STATUS: Record<InstallmentSummary["status"], { label: string; bg: string; color: string }> = {
   paid:      { label: "Paid in full", bg: "#ECFDF3", color: "#067647" },
   overdue:   { label: "Overdue",      bg: "#FEF3F2", color: "#B42318" },
-  due:       { label: "Due now",      bg: "#EFF4FF", color: "#175CD3" },
+  due:       { label: "Due now",      bg: "#F4F4F5", color: "#18181B" },
   scheduled: { label: "On schedule",  bg: "#F2F4F7", color: "#475467" },
 };
 
@@ -47,8 +47,8 @@ const SORT_KEY: Record<string, Props["orderby"]> = {
 };
 
 function SortArrows({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
-  const up = active && dir === "asc" ? "#2271b1" : "#a7aaad";
-  const down = active && dir === "desc" ? "#2271b1" : "#a7aaad";
+  const up = active && dir === "asc" ? "#18181B" : "#a7aaad";
+  const down = active && dir === "desc" ? "#18181B" : "#a7aaad";
   return (
     <span className="wcx-sort-arrows" aria-hidden>
       <svg width="8" height="5" viewBox="0 0 8 5">

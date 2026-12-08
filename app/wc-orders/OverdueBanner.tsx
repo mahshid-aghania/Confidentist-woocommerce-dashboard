@@ -83,7 +83,7 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
               return (
                 <tr key={p.customerId} style={{ borderTop: "1px solid #F1F5F9", color: "#334155" }}>
                   <td style={{ padding: "10px 16px" }}>
-                    <div style={{ fontWeight: 600, color: "#0F1D3E" }}>{p.name}</div>
+                    <div style={{ fontWeight: 600, color: "#09090B" }}>{p.name}</div>
                     <div style={{ fontSize: 12, color: "#94A3B8" }}>{p.course || "—"}</div>
                     {p.note && (
                       <div title={p.note} style={{ marginTop: 4, fontSize: 12, fontWeight: 500, padding: "3px 8px", borderRadius: 6, background: "#FEF9C3", color: "#854D0E", maxWidth: 420, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
@@ -100,7 +100,7 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
                   <td style={{ padding: "10px 16px", whiteSpace: "nowrap" }}>{when(p.nextDue)}</td>
                   <td style={{ padding: "10px 16px", fontSize: 12 }}>
                     {p.phone && (
-                      <div><a href={`tel:${p.phone}`} style={{ color: "#2E4A97" }}>{p.phone}</a></div>
+                      <div><a href={`tel:${p.phone}`} style={{ color: "#3F3F46" }}>{p.phone}</a></div>
                     )}
                     {p.email && (
                       <div><a href={`mailto:${p.email}`} style={{ color: "#64748B" }}>{p.email}</a></div>
@@ -108,7 +108,7 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
                   </td>
                   <td style={{ padding: "10px 16px", whiteSpace: "nowrap" }}>
                     {orderNo ? (
-                      <Link href={`/wc-orders?customer=${encodeURIComponent(orderNo)}`} style={{ color: "#2E4A97", fontWeight: 600, textDecoration: "underline" }}>
+                      <Link href={`/wc-orders?customer=${encodeURIComponent(orderNo)}`} style={{ color: "#3F3F46", fontWeight: 600, textDecoration: "underline" }}>
                         #{orderNo}
                       </Link>
                     ) : "—"}

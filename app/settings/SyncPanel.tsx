@@ -33,7 +33,7 @@ export default function SyncPanel() {
   return (
     <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
       <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
-        <Database size={16} style={{ color: "#1B2E5E" }} />
+        <Database size={16} style={{ color: "#18181B" }} />
         <h3 className="text-sm font-semibold text-slate-700">WooCommerce → Supabase Sync</h3>
       </div>
       <div className="p-6 space-y-4">
@@ -58,7 +58,7 @@ export default function SyncPanel() {
             onClick={syncOne}
             disabled={busy !== null}
             className="px-5 py-2 rounded-lg text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2"
-            style={{ background: "#1B2E5E" }}
+            style={{ background: "#18181B" }}
           >
             {busy === "one" && <RefreshCw size={14} className="animate-spin" />} Sync order
           </button>
@@ -66,7 +66,7 @@ export default function SyncPanel() {
             onClick={syncEverything}
             disabled={busy !== null}
             className="px-5 py-2 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 inline-flex items-center gap-2 border"
-            style={{ borderColor: "#1B2E5E", color: "#1B2E5E" }}
+            style={{ borderColor: "#18181B", color: "#18181B" }}
           >
             {busy === "all" && <RefreshCw size={14} className="animate-spin" />} Sync all
           </button>
