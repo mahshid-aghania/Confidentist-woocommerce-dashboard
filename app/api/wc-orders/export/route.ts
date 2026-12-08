@@ -1,4 +1,6 @@
-import { fetchAllOrders, formatMoney, type OrdersQuery } from "@/lib/wc-orders";
+import { formatMoney, type OrdersQuery } from "@/lib/wc-orders";
+import { fetchAllDbOrders, dbOrderRows } from "@/lib/site-orders";
+import { searchOrders } from "@/lib/search";
 import { monthToRange } from "@/lib/wc-orders";
 
 export const runtime = "nodejs";
@@ -20,14 +22,13 @@ export async function GET(req: Request) {
   const q: OrdersQuery = { status: "any" };
   const range = month ? monthToRange(month) : null;
   if (range) { q.after = range.after; q.before = range.before; }
-  if (customer) {
-    if (/^\d+$/.test(customer)) q.customer = parseInt(customer, 10);
-    else q.search = customer;
-  }
-
+  // Same source as the on-screen list: the dashboard database (the old store answers the
+  // live dashboard with empty lists).
   let rows;
   try {
-    rows = await fetchAllOrders(q);
+    rows = customer.trim()
+      ? await dbOrderRows((await searchOrders(customer, 500)).map((h) => h.orderNumber), q)
+      : await fetchAllDbOrders(q);
   } catch (e: any) {
     return new Response(`Failed to export: ${e?.message || "unknown error"}`, { status: 502 });
   }

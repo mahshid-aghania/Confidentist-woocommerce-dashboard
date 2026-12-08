@@ -4,7 +4,7 @@
 // WooCommerce, so these rows are merged in from here to show every order in one list.
 
 import { supaSelect } from "./supa";
-import { statusInfo, type OrderRow, type OrdersQuery } from "./wc-orders";
+import { statusInfo, decodeEntities, type OrderRow, type OrdersQuery } from "./wc-orders";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -124,7 +124,7 @@ export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promi
     out.push({
       id: site ? (wc > 1_000_000 ? wc : 9_000_000_000_000 + (Number(o.order_number) || wc)) : wc,
       number: n,
-      customerName: `${bill.first_name || ""} ${bill.last_name || ""}`.trim(),
+      customerName: decodeEntities(`${bill.first_name || ""} ${bill.last_name || ""}`.trim()),
       customerId: 0,
       status: wcStatus,
       statusLabel: si.label,
@@ -138,11 +138,80 @@ export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promi
       hasRefund: wcStatus === "refunded",
       exportStatus: null,
       origin: site ? originLabel(o.created_via || "") : "WooCommerce",
-      courses: (o.order_line_items || []).map((li: any) => String(li.name || "")).filter(Boolean),
+      courses: (o.order_line_items || []).map((li: any) => decodeEntities(String(li.name || ""))).filter(Boolean),
       ...(site ? { href: `/orders/${o.id}` } : {}),
     });
   }
   return out
     .filter((r) => !q.after || r.dateISO >= q.after)
     .filter((r) => !q.before || r.dateISO < q.before);
+}
+
+// ---- Whole WC Orders list from Supabase -------------------------------------------
+// The old WooCommerce store answers the live dashboard with empty lists, so the list is
+// built from Supabase, which holds every real WooCommerce order (synced) and every
+// website order. A light index (number, date, total) is cached briefly; the full rows
+// are then loaded only for the page being shown.
+type IndexRow = { n: string; d: string; t: number };
+let _index: { at: number; rows: IndexRow[] } | null = null;
+
+async function orderIndex(): Promise<IndexRow[]> {
+  if (_index && Date.now() - _index.at < 30_000) return _index.rows;
+  const raw: any[] = [];
+  for (let off = 0; off < 50_000; off += 1000) {
+    const part: any[] = await supaSelect("orders", {
+      select: "order_number,date_created,total_amount,created_via",
+      order: "date_created.desc",
+      limit: "1000",
+      offset: String(off),
+    });
+    if (!part?.length) break;
+    raw.push(...part);
+    if (part.length < 1000) break;
+  }
+  const seen = new Map<string, IndexRow & { woo: boolean }>();
+  for (const o of raw) {
+    const n = String(o.order_number ?? "");
+    if (!n) continue;
+    const woo = !(o.created_via && /-/.test(String(o.created_via)));
+    const row = { n, d: torontoISO(o.date_created), t: Number(o.total_amount) || 0, woo };
+    const prev = seen.get(n);
+    if (!prev || (woo && !prev.woo)) seen.set(n, row); // same number twice: prefer WooCommerce
+  }
+  const rows = [...seen.values()].map(({ n, d, t }) => ({ n, d, t }));
+  _index = { at: Date.now(), rows };
+  return rows;
+}
+
+async function filteredIndex(q: OrdersQuery): Promise<IndexRow[]> {
+  const orderby = q.orderby || "date";
+  const dir = q.order === "asc" ? 1 : -1;
+  return (await orderIndex())
+    .filter((r) => !q.after || r.d >= q.after)
+    .filter((r) => !q.before || r.d < q.before)
+    .sort((a, b) =>
+      orderby === "total" ? (a.t - b.t) * dir
+      : orderby === "id" ? (Number(a.n) - Number(b.n)) * dir
+      : (a.d < b.d ? -1 : a.d > b.d ? 1 : 0) * dir,
+    );
+}
+
+export async function fetchDbOrdersPage(
+  q: OrdersQuery,
+): Promise<{ orders: OrderRow[]; total: number; totalPages: number; scanned: boolean }> {
+  const perPage = q.perPage || 20;
+  const page = Math.max(1, q.page || 1);
+  const idx = await filteredIndex(q);
+  const slice = idx.slice((page - 1) * perPage, page * perPage);
+  return {
+    orders: await dbOrderRows(slice.map((r) => r.n)),
+    total: idx.length,
+    totalPages: Math.max(1, Math.ceil(idx.length / perPage)),
+    scanned: false,
+  };
+}
+
+// Every order matching the filters (CSV export).
+export async function fetchAllDbOrders(q: OrdersQuery): Promise<OrderRow[]> {
+  return dbOrderRows((await filteredIndex(q)).map((r) => r.n));
 }
