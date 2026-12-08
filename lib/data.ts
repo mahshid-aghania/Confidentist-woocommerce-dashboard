@@ -77,6 +77,7 @@ export type Order = {
   shippingAddress?: Address;
   transactions: Transaction[];
   taxFacts?: import("./order-tax").TaxFacts; // total tax, shipping, coupon codes
+  correctionNote?: string;  // staff-verified correction (lib/order-corrections)
 };
 
 export type MonthlyRevenue = {

@@ -1,3 +1,4 @@
+import { correctionFor } from "./order-corrections";
 // WooCommerce -> Supabase sync for ConfiDentist installment orders.
 //
 // Design guarantees (important):
@@ -119,8 +120,8 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
       status: mapOrderStatus(order.status),
       currency: order.currency || "CAD",
       customer_id: customerUuid,
-      total_amount: num(order.total),
-      total_tax: num(order.total_tax),
+      total_amount: correctionFor(order.number)?.total ?? num(order.total),
+      total_tax: correctionFor(order.number)?.tax?.totalTax ?? num(order.total_tax),
       shipping_total: num(order.shipping_total),
       discount_total: num(order.discount_total),
       customer_note: order.customer_note || null,
@@ -203,7 +204,8 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
     const child = children[i];
     const wcStatus = child?.status || (e.kind === "deposit" ? "completed" : "pending");
     const prev = bySeq.get(seq);
-    const finalStatus = prev && prev.status === "paid" ? "paid" : mapInstStatus(wcStatus);
+    const fix = correctionFor(order.number)?.payments?.[seq];
+    const finalStatus = fix || (prev && prev.status === "paid") ? "paid" : mapInstStatus(wcStatus);
     if (prev?.stripe_payment_link_id) preserved++;
 
     const base: Record<string, any> = {
@@ -217,12 +219,13 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
       // Use the child order's real total — that's what WooCommerce actually charges.
       // The AWCDP schedule's `total` is only the plugin's estimate and runs $6–$19
       // high on orders with shipping, which made Stripe payment links overcharge.
-      amount: child && child.total != null && child.total !== "" ? num(child.total) : e.amount,
+      // A staff-verified correction (lib/order-corrections) wins: it is what Stripe charged.
+      amount: fix ? fix.amount : child && child.total != null && child.total !== "" ? num(child.total) : e.amount,
       currency: order.currency || "CAD",
       status: finalStatus,
     };
     if (finalStatus === "paid") {
-      base.paid_at = prev?.paid_at || gmt(child?.date_paid_gmt) || gmt(order.date_paid_gmt) || new Date().toISOString();
+      base.paid_at = prev?.paid_at || (fix?.paidAt ? `${fix.paidAt}T12:00:00+00:00` : null) || gmt(child?.date_paid_gmt) || gmt(order.date_paid_gmt) || new Date().toISOString();
     }
 
     if (prev) {

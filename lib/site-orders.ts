@@ -4,7 +4,8 @@
 // WooCommerce, so these rows are merged in from here to show every order in one list.
 
 import { supaSelect } from "./supa";
-import { taxFactsFromDb } from "./order-tax";
+import { taxFactsFromDb, correctedFacts } from "./order-tax";
+import { correctionFor } from "./order-corrections";
 import { statusInfo, decodeEntities, type OrderRow, type OrdersQuery } from "./wc-orders";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -50,14 +51,14 @@ const TAX_SELECT =
   "m_rate:raw->session->metadata->>tax_rate,m_label:raw->session->metadata->>tax_label";
 
 function taxColsFromDb(o: any) {
-  const f = taxFactsFromDb({
+  const f = correctedFacts(String(o.order_number ?? ""), taxFactsFromDb({
     total_amount: o.total_amount, total_tax: o.total_tax, shipping_total: o.shipping_total, discount_total: o.discount_total,
     raw: {
       coupon: o.raw_coupon, tax_total: o.raw_tax, shipping: o.raw_ship, discount: o.raw_disc,
       tax_rate_percent: o.raw_rate, tax_label: o.raw_label,
       session: { metadata: { promo_code: o.m_promo, paid_tax: o.m_tax, tax_rate: o.m_rate, tax_label: o.m_label } },
     },
-  });
+  }));
   return { tax: f.totalTax, shipping: f.shipping, coupons: f.coupons };
 }
 
@@ -140,7 +141,7 @@ export async function dbOrderRows(numbers: string[], q: OrdersQuery = {}): Promi
     const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
     const wcStatus = site ? o.status : o.original_wc_status || o.status;
     const si = site ? STATUS[wcStatus] || statusInfo(wcStatus) : statusInfo(wcStatus);
-    const total = Number(o.total_amount) || 0;
+    const total = correctionFor(n)?.total ?? (Number(o.total_amount) || 0);
     const wc = Number(o.wc_order_id) || 0;
     out.push({
       id: site ? (wc > 1_000_000 ? wc : 9_000_000_000_000 + (Number(o.order_number) || wc)) : wc,
