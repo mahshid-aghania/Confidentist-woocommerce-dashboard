@@ -118,7 +118,7 @@ Thank you,
 ConfiDentist Team`;
 
   const html =
-`<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#18181B;line-height:1.6">
+`<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;color:#202B3A;line-height:1.6">
 <p>Hello ${name},</p>
 <p>This is a reminder that your installment payment for <strong>${course}</strong> is ready.</p>
 <table style="border-collapse:collapse;margin:14px 0">
@@ -126,7 +126,7 @@ ConfiDentist Team`;
 <tr><td style="padding:2px 14px 2px 0;color:#475467">Amount due</td><td style="padding:2px 0;font-weight:600">${money(amount)} CAD</td></tr>
 <tr><td style="padding:2px 14px 2px 0;color:#475467">Due date</td><td style="padding:2px 0;font-weight:600">${dueLabel}</td></tr>
 </table>
-<p><a href="${link}" style="display:inline-block;background:#18181B;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px">Complete your payment securely</a></p>
+<p><a href="${link}" style="display:inline-block;background:#175CD3;color:#fff;text-decoration:none;font-weight:600;padding:11px 20px;border-radius:8px">Complete your payment securely</a></p>
 <p style="color:#475467;font-size:13px">If the button doesn't work, copy this link into your browser:<br>${link}</p>
 <p style="color:#475467;font-size:13px">If you have already completed this payment, please disregard this reminder.</p>
 <p>Thank you,<br>ConfiDentist Team</p>
