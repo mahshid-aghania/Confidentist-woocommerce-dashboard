@@ -271,6 +271,7 @@ export type InstallmentRow = {
   paymentMethod: string | null;
   paidAt: string | null;
   paymentLinkUrl: string | null;
+  chargeId?: string | null;  // Stripe charge recorded for this payment, when known
 };
 
 export type OrderInstallmentDetail = {
@@ -310,6 +311,7 @@ export async function getInstallmentDetailByOrderNumber(
       paymentMethod: i.payment_method ?? null,
       paidAt: i.paid_at ?? null,
       paymentLinkUrl: i.stripe_payment_link_url ?? null,
+      chargeId: i.raw?.stripe_charge_id ?? null,
     }));
   return {
     orderNumber: String(o.order_number),
