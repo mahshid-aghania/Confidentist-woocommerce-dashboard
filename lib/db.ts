@@ -81,10 +81,28 @@ function parseAddress(str: string | null, name: string, phone: string): Address 
   };
 }
 
+// An address row from order_addresses (website orders store their addresses there; synced
+// WooCommerce orders keep a text copy in raw.billing_address / raw.shipping_address).
+function addressFromRow(a: Row | undefined, name: string, phone: string): Address | null {
+  if (!a || !(a.address_1 || a.city || a.postcode)) return null;
+  const who = `${a.first_name || ""} ${a.last_name || ""}`.trim();
+  return {
+    name: who || name,
+    line1: [a.company, a.address_1].filter(Boolean).join(", "),
+    line2: a.address_2 || undefined,
+    city: a.city || "",
+    province: a.state || "",
+    postal: a.postcode || "",
+    country: a.country || "",
+    phone: a.phone || phone,
+  };
+}
+
 const ORDER_SELECT =
   "id,order_number,status,total_amount,total_tax,shipping_total,discount_total,date_created,date_paid,payment_method_title,raw," +
   "customers(first_name,last_name,email,phone)," +
   "order_line_items(name,total)," +
+  "order_addresses(type,first_name,last_name,company,address_1,address_2,city,state,postcode,country,phone)," +
   "order_installments(sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id,raw)";
 
 type Row = any;
@@ -194,10 +212,13 @@ function mapOrder(o: Row): Order {
     installmentPlan,
     status,
     date: fmtDate(o.date_created),
-    billingAddress: parseAddress(o.raw?.billing_address ?? null, name, cust.phone || ""),
-    shippingAddress: o.raw?.shipping_address
-      ? parseAddress(o.raw.shipping_address, name, cust.phone || "")
-      : undefined,
+    // Prefer the structured address row; fall back to the synced WooCommerce text copy.
+    billingAddress:
+      addressFromRow((o.order_addresses || []).find((a: Row) => a.type === "billing"), name, cust.phone || "")
+      ?? parseAddress(o.raw?.billing_address ?? null, name, cust.phone || ""),
+    shippingAddress:
+      addressFromRow((o.order_addresses || []).find((a: Row) => a.type === "shipping"), name, cust.phone || "")
+      ?? (o.raw?.shipping_address ? parseAddress(o.raw.shipping_address, name, cust.phone || "") : undefined),
     transactions,
     correctionNote: corr?.note,
     // Website plan orders store only the first payment's tax on the order: the plan's
