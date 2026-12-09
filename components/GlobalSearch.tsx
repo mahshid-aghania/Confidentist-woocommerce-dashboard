@@ -102,8 +102,7 @@ export default function GlobalSearch() {
   return (
     <div ref={box} className="relative">
       <div
-        className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm w-64 sm:w-80 focus-within:ring-2"
-        style={{ background: "#F1F5F9", color: "#64748B", ["--tw-ring-color" as any]: "#93C5FD" }}
+        className="cd-search flex items-center gap-2.5 px-3 h-9 rounded-lg text-sm w-56 md:w-72 lg:w-80"
       >
         {loading ? <Loader2 size={14} className="animate-spin" /> : <Search size={14} />}
         <input
@@ -114,15 +113,16 @@ export default function GlobalSearch() {
           onKeyDown={onKey}
           placeholder="Search order #, name, email, phone…"
           aria-label="Search orders"
-          className="flex-1 bg-transparent outline-none text-xs text-slate-800 placeholder:text-slate-400"
+          className="flex-1 min-w-0 bg-transparent outline-none text-[13px] text-slate-800 placeholder:text-slate-400"
+          style={{ boxShadow: "none" }}
         />
-        {!q && <kbd className="hidden sm:inline text-[10px] px-1.5 rounded border border-slate-300 text-slate-400">/</kbd>}
+        {!q && <kbd className="hidden sm:inline-flex items-center justify-center text-[11px] font-medium w-5 h-5 rounded-md text-slate-500" style={{ background: "#fff", border: "1px solid var(--cd-line)", boxShadow: "0 1px 0 var(--cd-line)" }}>/</kbd>}
       </div>
 
       {show && (
         <div
-          className="absolute right-0 mt-2 w-[34rem] max-w-[90vw] bg-white rounded-xl shadow-xl overflow-hidden z-50"
-          style={{ border: "1px solid #E2E8F0" }}
+          className="cd-pop absolute right-0 mt-2 w-[34rem] max-w-[90vw] bg-white rounded-xl overflow-hidden z-50"
+          style={{ border: "1px solid var(--cd-line)", boxShadow: "0 24px 48px -20px rgba(23,24,28,0.28), 0 2px 6px rgba(23,24,28,0.05)" }}
           role="listbox"
         >
           {error && <p className="px-4 py-3 text-sm text-red-600">{error}</p>}
@@ -137,15 +137,15 @@ export default function GlobalSearch() {
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(h)}
                   className="w-full text-left px-4 py-3 flex gap-3 items-start"
-                  style={{ background: i === active ? "#F4F4F5" : undefined, borderTop: i ? "1px solid #F1F5F9" : undefined }}
+                  style={{ background: i === active ? "var(--cd-hover)" : undefined, borderTop: i ? "1px solid var(--cd-line-soft)" : undefined }}
                   role="option"
                   aria-selected={i === active}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-semibold" style={{ color: "#18181B" }}>#{h.orderNumber}</span>
+                      <span className="text-sm font-semibold tabular" style={{ color: "var(--cd-ink)" }}>#{h.orderNumber}</span>
                       <span className="text-sm font-medium text-slate-800 truncate">{h.name || "—"}</span>
-                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: h.source === "Website" ? "#EEF2FF" : "#F1F5F9", color: h.source === "Website" ? "#4338CA" : "#475569" }}>
+                      <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: h.source === "Website" ? "#F4ECDD" : "#F2F0EC", color: h.source === "Website" ? "#7A5C2E" : "#4C525C" }}>
                         {h.source}
                       </span>
                       <span className="text-[10px] text-slate-400">matched {h.matched}</span>
@@ -155,15 +155,15 @@ export default function GlobalSearch() {
                     </p>
                     <p className="text-xs text-slate-600 truncate mt-0.5">{h.course || "—"}</p>
                     {h.note && (
-                      <p className="text-xs mt-1 px-2 py-0.5 rounded inline-flex items-center gap-1 max-w-full" style={{ background: "#FEF9C3", color: "#854D0E" }}>
+                      <p className="text-xs mt-1 px-2 py-0.5 rounded inline-flex items-center gap-1 max-w-full" style={{ background: "#FBF4E6", color: "#6B4E1E" }}>
                         <StickyNote size={11} className="shrink-0" /> <span className="truncate">{h.note}</span>
                       </p>
                     )}
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-semibold text-slate-800">{money(h.total)}</p>
+                    <p className="text-sm font-semibold text-slate-800 tabular">{money(h.total)}</p>
                     {h.remaining !== null && (
-                      <p className="text-xs" style={{ color: h.remaining > 0 ? "#B45309" : "#067647" }}>
+                      <p className="text-xs" style={{ color: h.remaining > 0 ? "var(--cd-warning)" : "var(--cd-success)" }}>
                         {h.remaining > 0 ? `${money(h.remaining)} left` : "paid in full"}
                       </p>
                     )}
@@ -178,7 +178,7 @@ export default function GlobalSearch() {
               type="button"
               onClick={() => go()}
               className="w-full text-left px-4 py-2.5 text-xs font-medium"
-              style={{ borderTop: "1px solid #E2E8F0", color: "#18181B", background: active === hits.length ? "#F4F4F5" : "#F8FAFC" }}
+              style={{ borderTop: "1px solid var(--cd-line)", color: "var(--cd-ink)", background: active === hits.length ? "var(--cd-hover)" : "var(--cd-surface-2)" }}
             >
               See all matches in WC Orders →
             </button>

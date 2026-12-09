@@ -13,12 +13,12 @@ interface Props {
 export default function MetricCard({
   title, value, sub, icon: Icon, trend, trendValue, accent = "#18181B"
 }: Props) {
-  const trendColor = trend === "up" ? "#10B981" : trend === "down" ? "#EF4444" : "#94A3B8";
-  const trendBg   = trend === "up" ? "#DCFCE7"  : trend === "down" ? "#FEE2E2"  : "#F1F5F9";
+  const trendColor = trend === "up" ? "#10B981" : trend === "down" ? "#EF4444" : "#8A909A";
+  const trendBg   = trend === "up" ? "#EAF6F0"  : trend === "down" ? "#FCEDF0"  : "#F2F0EC";
   const trendArrow = trend === "up" ? "↑" : trend === "down" ? "↓" : "→";
 
   return (
-    <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E2E8F0" }}>
+    <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E7E5E1" }}>
       <div className="flex items-start justify-between mb-4">
         <div
           className="w-10 h-10 rounded-lg flex items-center justify-center"

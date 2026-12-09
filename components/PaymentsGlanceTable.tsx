@@ -5,15 +5,15 @@ import { fmtDay } from "@/lib/payments-glance";
 import CopyLinkButton from "./CopyLinkButton";
 
 const INK = "#18181B";
-const SLATE = "#475467";
-const LINE = "#EAECF0";
+const SLATE = "#5C6370";
+const LINE = "#F0EEEA";
 
 const CHIP: Record<GlanceRow["status"], { bg: string; color: string }> = {
-  Paid: { bg: "#ECFDF3", color: "#067647" },
+  Paid: { bg: "#EAF6F0", color: "#168064" },
   Due: { bg: "#F4F4F5", color: "#18181B" },
-  Upcoming: { bg: "#F2F4F7", color: "#475467" },
-  Failed: { bg: "#FEE4E2", color: "#B42318" },
-  Cancelled: { bg: "#F2F4F7", color: "#475467" },
+  Upcoming: { bg: "#F2F0EC", color: "#5C6370" },
+  Failed: { bg: "#FCEDF0", color: "#A83246" },
+  Cancelled: { bg: "#F2F0EC", color: "#5C6370" },
   Refunded: { bg: "#F4F3FF", color: "#5925DC" },
 };
 
@@ -27,7 +27,7 @@ export default function PaymentsGlanceTable({ rows, compact = false }: { rows: G
     <div style={{ overflowX: "auto" }}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: fs }}>
         <thead>
-          <tr style={{ background: "#F9FAFB" }}>
+          <tr style={{ background: "#FBFAF8" }}>
             {["Payment", rows.some((r) => r.label === "Full payment") && rows.length === 1 ? "Ordered" : "Due", "Paid (Toronto time)", "Amount", "Status", "Link"].map((h) => (
               <th key={h} style={{ textAlign: h === "Amount" ? "right" : "left", fontWeight: 600, color: SLATE, padding: `${compact ? 6 : 12}px ${px}`, whiteSpace: "nowrap" }}>{h}</th>
             ))}
@@ -35,7 +35,7 @@ export default function PaymentsGlanceTable({ rows, compact = false }: { rows: G
         </thead>
         <tbody>
           {rows.map((r) => {
-            const tone = r.tone === "late" ? "#B42318" : r.tone === "early" ? "#067647" : SLATE;
+            const tone = r.tone === "late" ? "#A83246" : r.tone === "early" ? "#168064" : SLATE;
             const chip = CHIP[r.status];
             return (
               <tr key={r.sequence} style={{ borderTop: `1px solid ${LINE}` }}>

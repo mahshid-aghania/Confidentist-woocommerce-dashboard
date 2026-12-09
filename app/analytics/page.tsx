@@ -25,7 +25,7 @@ export default async function AnalyticsPage() {
           { label: "YTD Orders",        value: totalOrders.toLocaleString(), color: "#0D9488" },
           { label: "New Students YTD",  value: totalNew.toLocaleString(), color: "#F59E0B" },
         ].map(({ label, value, color }) => (
-          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E2E8F0" }}>
+          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E7E5E1" }}>
             <p className="text-2xl font-bold text-slate-800">{value}</p>
             <p className="text-xs text-slate-400 mt-1">{label}</p>
             <div className="mt-3 h-1 rounded-full" style={{ background: `${color}30` }}>
@@ -37,12 +37,12 @@ export default async function AnalyticsPage() {
 
       {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-4">
-        <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E2E8F0" }}>
+        <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E7E5E1" }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-1">Revenue Trend</h3>
           <p className="text-xs text-slate-400 mb-4">Last 24 months · CAD</p>
           <RevenueAreaChart data={recentMonthlyRevenue} />
         </div>
-        <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E2E8F0" }}>
+        <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E7E5E1" }}>
           <h3 className="text-sm font-semibold text-slate-700 mb-1">Enrollments & Orders</h3>
           <p className="text-xs text-slate-400 mb-4">Students vs orders · last 24 months</p>
           <EnrollmentsBarChart data={recentMonthlyRevenue} />
@@ -50,20 +50,20 @@ export default async function AnalyticsPage() {
       </div>
 
       {/* Monthly Breakdown Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b" style={{ borderColor: "#F2F0EC" }}>
           <h3 className="text-sm font-semibold text-slate-700">Monthly Breakdown — All Time</h3>
         </div>
         <div className="overflow-x-auto max-h-[480px] overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0" style={{ background: "#F8FAFC" }}>
+            <thead className="sticky top-0" style={{ background: "#FAF9F6" }}>
               <tr>
                 {["Month", "Revenue", "Orders", "New Students", "Avg. Order"].map(h => (
                   <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#F8FAFC" }}>
+            <tbody className="divide-y" style={{ borderColor: "#FAF9F6" }}>
               {[...monthlyRevenue].reverse().map((m) => (
                 <tr key={m.month} className="hover:bg-slate-50 transition-colors">
                   <td className="px-5 py-3 text-xs font-semibold text-slate-700">{m.month}</td>
@@ -83,7 +83,7 @@ export default async function AnalyticsPage() {
       </div>
 
       {/* Course Revenue Share */}
-      <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E2E8F0" }}>
+      <div className="bg-white rounded-xl p-5 shadow-sm border" style={{ borderColor: "#E7E5E1" }}>
         <h3 className="text-sm font-semibold text-slate-700 mb-4">Revenue by Course</h3>
         <div className="space-y-3">
           {[...courses].sort((a, b) => b.revenue - a.revenue).map((c) => {

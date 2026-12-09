@@ -40,13 +40,13 @@ type UiInst = {
 // ── Design tokens (WCAG 2.2 AA — validated contrast on white/pale backgrounds) ──
 const C = {
   ink: "#18181B",      // primary text
-  slate: "#475467",    // secondary text
-  border: "#D0D5DD",
-  line: "#EAECF0",
+  slate: "#5C6370",    // secondary text
+  border: "#DCD8D0",
+  line: "#F0EEEA",
   blue: "#18181B",     // primary action
   navy: "#09090B",
-  bg: "#F7F9FC",
-  cardBorder: "#E4E7EC",
+  bg: "#F8F7F4",
+  cardBorder: "#E7E5E1",
 };
 
 function fmt(n: number): string {
@@ -91,13 +91,13 @@ function deriveStatus(inst: UiInst, today: string): DisplayStatus {
 }
 
 const STATUS_STYLE: Record<DisplayStatus, { bg: string; color: string; Icon: typeof CheckCircle2 }> = {
-  "Paid":           { bg: "#ECFDF3", color: "#067647", Icon: CheckCircle2 },
-  "Partially Paid": { bg: "#FFFAEB", color: "#B54708", Icon: Wallet },
+  "Paid":           { bg: "#EAF6F0", color: "#168064", Icon: CheckCircle2 },
+  "Partially Paid": { bg: "#FCF3E1", color: "#9A681C", Icon: Wallet },
   "Due":            { bg: "#F4F4F5", color: "#18181B", Icon: CalendarClock },
-  "Upcoming":       { bg: "#F2F4F7", color: "#475467", Icon: Clock },
-  "Overdue":        { bg: "#FEF3F2", color: "#B42318", Icon: AlertTriangle },
-  "Failed":         { bg: "#FEE4E2", color: "#B42318", Icon: XCircle },
-  "Cancelled":      { bg: "#F2F4F7", color: "#475467", Icon: Ban },
+  "Upcoming":       { bg: "#F2F0EC", color: "#5C6370", Icon: Clock },
+  "Overdue":        { bg: "#FCEDF0", color: "#A83246", Icon: AlertTriangle },
+  "Failed":         { bg: "#FCEDF0", color: "#A83246", Icon: XCircle },
+  "Cancelled":      { bg: "#F2F0EC", color: "#5C6370", Icon: Ban },
   "Refunded":       { bg: "#F4F3FF", color: "#5925DC", Icon: RotateCcw },
 };
 
@@ -177,7 +177,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
     const e = loadError || new Error("The store returned no order.");
     return (
       <div style={{ padding: 24, maxWidth: 1120, margin: "0 auto" }}>
-        <div className="rounded-xl p-5" style={{ background: "#FEF3F2", border: "1px solid #FECDCA", color: "#B42318" }}>
+        <div className="rounded-xl p-5" style={{ background: "#FCEDF0", border: "1px solid #F2D3D9", color: "#A83246" }}>
           <strong>Couldn’t load order #{id}.</strong> {e?.message || ""}
         </div>
         <Link href="/wc-orders" className="inline-flex items-center gap-1.5 mt-4 font-medium" style={{ color: C.blue, fontSize: 14 }}>
@@ -278,7 +278,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   // even when WooCommerce still says "Partially Paid".
   const settled = hasPlan && activeInsts.length > 0 && activeInsts.every((i) => i.status === "paid");
   const badge = settled
-    ? { label: "Paid in full", bg: "#ECFDF3", color: "#067647" }
+    ? { label: "Paid in full", bg: "#EAF6F0", color: "#168064" }
     : { label: row.statusLabel, bg: row.statusBg, color: row.statusColor };
   const subtotal = parseFloat(o.total || "0") - parseFloat(o.total_tax || "0") - parseFloat(o.shipping_total || "0") + parseFloat(o.discount_total || "0");
 
@@ -314,8 +314,8 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         {/* ── Financial summary ── */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <Stat label="Order total" value={fmt(orderTotal)} sub="CAD" />
-          <Stat label="Amount paid" value={fmt(paid)} sub={`${progressPct}% of total`} color="#067647" />
-          <Stat label="Remaining balance" value={fmt(remaining)} color={remaining > 0 ? C.ink : "#067647"} sub={hasPlan ? `${paidCount} of ${insts.length} installments paid` : "Paid in full"} />
+          <Stat label="Amount paid" value={fmt(paid)} sub={`${progressPct}% of total`} color="#168064" />
+          <Stat label="Remaining balance" value={fmt(remaining)} color={remaining > 0 ? C.ink : "#168064"} sub={hasPlan ? `${paidCount} of ${insts.length} installments paid` : "Paid in full"} />
           <Stat label="Next payment" value={nextDue ? fmt(nextDue.amount) : "—"} sub={nextDue ? `Due ${fmtDate(nextDue.dueDate)}` : "Nothing scheduled"} color={C.ink} />
         </div>
 
@@ -334,7 +334,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
               <span className="font-medium" style={{ color: C.slate, fontSize: 13 }}>Payment progress</span>
               <span className="font-semibold" style={{ color: C.ink, fontSize: 13 }}>{fmt(paid)} <span style={{ color: C.slate, fontWeight: 400 }}>of {fmt(orderTotal)} CAD</span></span>
             </div>
-            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "#EAECF0" }} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Payment progress">
+            <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "#F0EEEA" }} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Payment progress">
               <div className="h-full rounded-full" style={{ width: `${progressPct}%`, background: progressPct === 100 ? "#12B76A" : C.blue }} />
             </div>
           </div>
@@ -385,7 +385,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           <div className="overflow-x-auto">
             <table className="w-full" style={{ borderCollapse: "collapse", fontSize: 14 }}>
               <thead>
-                <tr style={{ background: "#F9FAFB" }}>
+                <tr style={{ background: "#FBFAF8" }}>
                   <th className="text-left font-semibold px-5 py-3" style={{ color: C.slate }}>Course / Program</th>
                   <th className="text-center font-semibold px-3 py-3" style={{ color: C.slate }}>Qty</th>
                   <th className="text-right font-semibold px-5 py-3" style={{ color: C.slate }}>Total</th>
@@ -410,8 +410,8 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
               {parseFloat(o.shipping_total || "0") > 0 && <Row k="Shipping" v={fmt(parseFloat(o.shipping_total))} />}
               <Row k={facts.taxLabel ? `Tax · ${facts.taxLabel}` : "Tax"} v={fmt(corr?.tax ? facts.totalTax : parseFloat(o.total_tax || "0"))} />
               <Row k="Order total" v={fmt(corr?.total ?? parseFloat(o.total || "0"))} bold />
-              <Row k="Payments received" v={fmt(paid)} color="#067647" />
-              <Row k="Remaining balance" v={fmt(remaining)} bold color={remaining > 0 ? C.ink : "#067647"} />
+              <Row k="Payments received" v={fmt(paid)} color="#168064" />
+              <Row k="Remaining balance" v={fmt(remaining)} bold color={remaining > 0 ? C.ink : "#168064"} />
             </dl>
           </div>
         </Card>
@@ -448,7 +448,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
             <div className="overflow-x-auto">
               <table className="w-full" style={{ borderCollapse: "collapse", fontSize: 14 }}>
                 <thead>
-                  <tr style={{ background: "#F9FAFB" }}>
+                  <tr style={{ background: "#FBFAF8" }}>
                     <th className="text-left font-semibold px-5 py-3" style={{ color: C.slate }}>Installment</th>
                     <th className="text-left font-semibold px-3 py-3" style={{ color: C.slate }}>Due date</th>
                     <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Amount due</th>
@@ -475,7 +475,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                         <td className="px-3 py-3.5" style={{ color: C.slate }}>{fmtDate(inst.dueDate)}</td>
                         <td className="text-right px-3 py-3.5 font-medium" style={{ color: C.ink }}>{fmt(inst.amount)}</td>
                         {hasTax && <td className="text-right px-3 py-3.5" style={{ color: C.slate }}>{inst.tax != null ? fmt(inst.tax) : "—"}</td>}
-                        <td className="text-right px-3 py-3.5" style={{ color: ap > 0 ? "#067647" : C.slate }}>{ap > 0 ? fmt(ap) : "—"}</td>
+                        <td className="text-right px-3 py-3.5" style={{ color: ap > 0 ? "#168064" : C.slate }}>{ap > 0 ? fmt(ap) : "—"}</td>
                         <td className="text-right px-3 py-3.5" style={{ color: rem > 0 ? C.ink : C.slate }}>{rem > 0 ? fmt(rem) : "—"}</td>
                         <td className="px-3 py-3.5"><StatusChip status={ds} /></td>
                         <td className="px-3 py-3.5" style={{ color: C.slate }}>{inst.paidAt ? fmtDate(inst.paidAt) : "—"}</td>
@@ -528,16 +528,16 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           icon={CreditCard}
           right={
             <span className="rounded-full font-semibold" style={reconciled
-              ? { background: "#ECFDF3", color: "#067647", padding: "4px 10px", fontSize: 12.5 }
-              : { background: "#FFFAEB", color: "#B54708", padding: "4px 10px", fontSize: 12.5 }}>
+              ? { background: "#EAF6F0", color: "#168064", padding: "4px 10px", fontSize: 12.5 }
+              : { background: "#FCF3E1", color: "#9A681C", padding: "4px 10px", fontSize: 12.5 }}>
               {reconciled ? "✓ Reconciled with dashboard" : "⚠ Mismatch — review"}
             </span>
           }
         >
-          <div className="grid grid-cols-3 gap-4 px-5 py-4" style={{ background: "#F9FAFB", borderBottom: `1px solid ${C.line}` }}>
+          <div className="grid grid-cols-3 gap-4 px-5 py-4" style={{ background: "#FBFAF8", borderBottom: `1px solid ${C.line}` }}>
             <div><p style={{ color: C.slate, fontSize: 12.5 }}>Dashboard — paid</p><p className="font-bold" style={{ color: C.ink, fontSize: 16 }}>{fmt(paid)} CAD</p></div>
             <div><p style={{ color: C.slate, fontSize: 12.5 }}>Stripe — collected</p><p className="font-bold" style={{ color: "#635BFF", fontSize: 16 }}>{fmt(stripeCollected)} CAD</p></div>
-            <div><p style={{ color: C.slate, fontSize: 12.5 }}>Difference</p><p className="font-bold" style={{ color: reconciled ? "#067647" : "#B42318", fontSize: 16 }}>{fmt(stripeCollected - paid)} CAD</p></div>
+            <div><p style={{ color: C.slate, fontSize: 12.5 }}>Difference</p><p className="font-bold" style={{ color: reconciled ? "#168064" : "#A83246", fontSize: 16 }}>{fmt(stripeCollected - paid)} CAD</p></div>
           </div>
           {stripeCharges.length === 0 ? (
             <p className="px-5 py-6 text-center" style={{ color: C.slate, fontSize: 13.5 }}>
@@ -549,7 +549,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                 <div key={c.id} className="flex items-start justify-between gap-4 px-5 py-3.5" style={{ borderTop: `1px solid ${C.line}` }}>
                   <div className="flex items-start gap-3">
                     <span className="mt-0.5">
-                      {c.refunded ? <RotateCcw size={16} style={{ color: "#5925DC" }} /> : c.paid ? <CheckCircle2 size={16} style={{ color: "#067647" }} /> : <Clock size={16} style={{ color: "#B54708" }} />}
+                      {c.refunded ? <RotateCcw size={16} style={{ color: "#5925DC" }} /> : c.paid ? <CheckCircle2 size={16} style={{ color: "#168064" }} /> : <Clock size={16} style={{ color: "#9A681C" }} />}
                     </span>
                     <div>
                       <p className="font-medium" style={{ color: C.ink, fontSize: 14 }}>{c.card}</p>
@@ -570,8 +570,8 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                     )}
                     <span className="rounded-full font-semibold" style={c.refunded
                       ? { background: "#F4F3FF", color: "#5925DC", padding: "3px 9px", fontSize: 12 }
-                      : c.paid ? { background: "#ECFDF3", color: "#067647", padding: "3px 9px", fontSize: 12 }
-                      : { background: "#FFFAEB", color: "#B54708", padding: "3px 9px", fontSize: 12 }}>
+                      : c.paid ? { background: "#EAF6F0", color: "#168064", padding: "3px 9px", fontSize: 12 }
+                      : { background: "#FCF3E1", color: "#9A681C", padding: "3px 9px", fontSize: 12 }}>
                       {c.refunded ? "Refunded" : c.paid ? "Paid" : c.status}
                     </span>
                   </div>

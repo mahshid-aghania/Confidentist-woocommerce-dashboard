@@ -5,8 +5,8 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       <SyncPanel />
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F2F0EC" }}>
           <Globe size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">WooCommerce Connection</h3>
         </div>
@@ -22,7 +22,7 @@ export default function SettingsPage() {
                 type={type}
                 placeholder={placeholder}
                 className="w-full px-3 py-2 rounded-lg border text-sm text-slate-700 outline-none"
-                style={{ borderColor: "#E2E8F0", background: "#F8FAFC" }}
+                style={{ borderColor: "#E7E5E1", background: "#FAF9F6" }}
               />
             </div>
           ))}
@@ -35,8 +35,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F2F0EC" }}>
           <Bell size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">Notifications</h3>
         </div>
@@ -60,8 +60,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F2F0EC" }}>
           <Shield size={16} style={{ color: "#18181B" }} />
           <h3 className="text-sm font-semibold text-slate-700">Admin Account</h3>
         </div>
@@ -77,7 +77,7 @@ export default function SettingsPage() {
                 type={type}
                 defaultValue={value}
                 className="w-full px-3 py-2 rounded-lg border text-sm text-slate-700 outline-none"
-                style={{ borderColor: "#E2E8F0", background: "#F8FAFC" }}
+                style={{ borderColor: "#E7E5E1", background: "#FAF9F6" }}
               />
             </div>
           ))}

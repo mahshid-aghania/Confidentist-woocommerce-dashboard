@@ -1,9 +1,8 @@
 import Link from "next/link";
 import type { Receivable } from "@/lib/db";
 
-// The overdue "call list" that used to be the Accountant dashboard — now live
-// from Supabase and surfaced on top of WC Orders. Collapsed by default; staff
-// expand it to see who's behind. Pure server component, no JS required.
+// The overdue "call list": live from Supabase, on top of WC Orders. Collapsed by
+// default; "Review overdue accounts" expands it. Pure server component (<details>), no JS.
 
 function money(n: number) {
   return n.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -18,103 +17,63 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
   const total = people.reduce((s, p) => s + p.overdueAmount, 0);
 
   return (
-    <details
-      className="group"
-      style={{
-        margin: "16px 20px 0",
-        background: "#FEF2F2",
-        border: "1px solid #FECACA",
-        borderRadius: 12,
-        overflow: "hidden",
-      }}
-    >
-      <summary
-        style={{
-          listStyle: "none",
-          cursor: "pointer",
-          display: "flex",
-          alignItems: "center",
-          gap: 10,
-          padding: "12px 16px",
-          color: "#991B1B",
-          fontSize: 14,
-          fontWeight: 600,
-        }}
-      >
-        <span
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            justifyContent: "center",
-            minWidth: 22,
-            height: 22,
-            padding: "0 6px",
-            borderRadius: 999,
-            background: "#DC2626",
-            color: "#fff",
-            fontSize: 12,
-            fontWeight: 700,
-          }}
-        >
-          {people.length}
+    <details className="cd-alert">
+      <summary className="cd-alert-head">
+        <span className="cd-alert-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+            <path d="M12 9v4" /><path d="M12 17h.01" />
+          </svg>
         </span>
-        <span>
-          student{people.length === 1 ? "" : "s"} overdue · ${money(total)} outstanding
+        <span className="cd-alert-text">
+          <strong className="tabular">{people.length} student{people.length === 1 ? "" : "s"} overdue</strong>
+          <span className="cd-alert-sep" aria-hidden="true">·</span>
+          <span className="tabular"><b>${money(total)}</b> past due</span>
         </span>
-        <span style={{ marginLeft: "auto", fontWeight: 500, color: "#B91C1C", fontSize: 12 }}>
-          tap to view ▾
+        <span className="cd-alert-action">
+          <span className="cd-alert-open">Review overdue accounts</span>
+          <span className="cd-alert-close">Hide overdue accounts</span>
+          <svg className="cd-alert-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </span>
       </summary>
 
-      <div style={{ borderTop: "1px solid #FECACA", background: "#fff" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+      <div className="cd-alert-body">
+        <table className="cd-alert-table">
           <thead>
-            <tr style={{ textAlign: "left", color: "#64748B", background: "#FFF7F7" }}>
-              <th style={{ padding: "8px 16px", fontWeight: 600 }}>Student</th>
-              <th style={{ padding: "8px 16px", fontWeight: 600, textAlign: "right" }}>Overdue</th>
-              <th style={{ padding: "8px 16px", fontWeight: 600 }}>Due since</th>
-              <th style={{ padding: "8px 16px", fontWeight: 600 }}>Contact</th>
-              <th style={{ padding: "8px 16px", fontWeight: 600 }}>Order</th>
+            <tr>
+              <th>Student</th>
+              <th className="r">Overdue</th>
+              <th>Due since</th>
+              <th>Contact</th>
+              <th>Order</th>
             </tr>
           </thead>
           <tbody>
             {people.map((p) => {
               const orderNo = p.orders[0] || "";
               return (
-                <tr key={p.customerId} style={{ borderTop: "1px solid #F1F5F9", color: "#334155" }}>
-                  <td style={{ padding: "10px 16px" }}>
-                    <div style={{ fontWeight: 600, color: "#09090B" }}>{p.name}</div>
-                    <div style={{ fontSize: 12, color: "#94A3B8" }}>{p.course || "—"}</div>
-                    {p.note && (
-                      <div title={p.note} style={{ marginTop: 4, fontSize: 12, fontWeight: 500, padding: "3px 8px", borderRadius: 6, background: "#FEF9C3", color: "#854D0E", maxWidth: 420, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                        📝 {p.note}
-                      </div>
-                    )}
+                <tr key={p.customerId}>
+                  <td>
+                    <div className="cd-alert-name">{p.name}</div>
+                    <div className="cd-alert-meta">{p.course || "—"}</div>
+                    {p.note && <div className="cd-note" title={p.note}>{p.note}</div>}
                   </td>
-                  <td style={{ padding: "10px 16px", textAlign: "right", fontWeight: 700, color: "#DC2626", whiteSpace: "nowrap" }}>
-                    ${money(p.overdueAmount)}
-                    {p.hasFailed && (
-                      <div style={{ fontSize: 11, fontWeight: 600, color: "#B45309" }}>failed charge</div>
-                    )}
+                  <td className="r">
+                    <span className="cd-alert-amount tabular">${money(p.overdueAmount)}</span>
+                    {p.hasFailed && <div className="cd-alert-failed">Failed charge</div>}
                   </td>
-                  <td style={{ padding: "10px 16px", whiteSpace: "nowrap" }}>{when(p.nextDue)}</td>
-                  <td style={{ padding: "10px 16px", fontSize: 12 }}>
-                    {p.phone && (
-                      <div><a href={`tel:${p.phone}`} style={{ color: "#3F3F46" }}>{p.phone}</a></div>
-                    )}
-                    {p.email && (
-                      <div><a href={`mailto:${p.email}`} style={{ color: "#64748B" }}>{p.email}</a></div>
-                    )}
+                  <td className="nowrap">{when(p.nextDue)}</td>
+                  <td className="cd-alert-contact">
+                    {p.phone && <div><a href={`tel:${p.phone}`}>{p.phone}</a></div>}
+                    {p.email && <div><a href={`mailto:${p.email}`} className="muted">{p.email}</a></div>}
                   </td>
-                  <td style={{ padding: "10px 16px", whiteSpace: "nowrap" }}>
+                  <td className="nowrap">
                     {orderNo ? (
-                      <Link href={`/wc-orders?customer=${encodeURIComponent(orderNo)}`} style={{ color: "#3F3F46", fontWeight: 600, textDecoration: "underline" }}>
+                      <Link href={`/wc-orders?customer=${encodeURIComponent(orderNo)}`} className="cd-alert-order tabular">
                         #{orderNo}
                       </Link>
                     ) : "—"}
-                    {p.orders.length > 1 && (
-                      <span style={{ fontSize: 11, color: "#94A3B8" }}> +{p.orders.length - 1}</span>
-                    )}
+                    {p.orders.length > 1 && <span className="cd-alert-meta"> +{p.orders.length - 1}</span>}
                   </td>
                 </tr>
               );

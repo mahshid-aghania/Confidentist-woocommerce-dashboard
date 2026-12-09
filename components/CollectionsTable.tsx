@@ -64,16 +64,16 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
     <button
       onClick={() => setFilter(f)}
       className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
-      style={{ background: filter === f ? "#18181B" : "#EEF2F7", color: filter === f ? "#fff" : "#475569" }}
+      style={{ background: filter === f ? "#18181B" : "#EEF2F7", color: filter === f ? "#fff" : "#4C525C" }}
     >
       {label}
     </button>
   );
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
+    <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
       {/* Controls */}
-      <div className="px-5 py-4 border-b flex items-center gap-3 flex-wrap" style={{ borderColor: "#F1F5F9" }}>
+      <div className="px-5 py-4 border-b flex items-center gap-3 flex-wrap" style={{ borderColor: "#F2F0EC" }}>
         <div className="relative flex-1 min-w-[220px]">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
           <input
@@ -81,7 +81,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name, email, or order #…"
             className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border outline-none focus:border-slate-400"
-            style={{ borderColor: "#E2E8F0" }}
+            style={{ borderColor: "#E7E5E1" }}
           />
         </div>
         <div className="flex items-center gap-1.5">
@@ -92,14 +92,14 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
         <button
           onClick={() => setSort((s) => (s === "owed" ? "due" : "owed"))}
           className="text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5"
-          style={{ background: "#EEF2F7", color: "#475569" }}
+          style={{ background: "#EEF2F7", color: "#4C525C" }}
         >
           <ArrowUpDown size={13} /> Sort: {sort === "owed" ? "Amount" : "Due date"}
         </button>
       </div>
 
       {/* Count line */}
-      <div className="px-5 py-2.5 text-xs text-slate-500 border-b flex items-center justify-between" style={{ borderColor: "#F8FAFC", background: "#FBFCFE" }}>
+      <div className="px-5 py-2.5 text-xs text-slate-500 border-b flex items-center justify-between" style={{ borderColor: "#FAF9F6", background: "#FBFCFE" }}>
         <span>{rows.length} {rows.length === 1 ? "person" : "people"} shown</span>
         <span className="font-semibold text-slate-700">${fmtMoney(shownOwed)} CAD remaining</span>
       </div>
@@ -108,7 +108,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
       {rows.length === 0 ? (
         <div className="px-5 py-12 text-center text-sm text-slate-400">No matching records.</div>
       ) : (
-        <div className="divide-y" style={{ borderColor: "#F1F5F9" }}>
+        <div className="divide-y" style={{ borderColor: "#F2F0EC" }}>
           {rows.map((p, idx) => {
             const overdue = p.overdueAmount > 0;
             const isOpen = open.has(p.customerId);
@@ -130,10 +130,10 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                       <div className="flex items-center gap-2 flex-wrap">
                         <p className="text-sm font-semibold text-slate-800 truncate">{p.name}</p>
                         {overdue && (
-                          <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#FEE2E2", color: "#991B1B" }}>Overdue</span>
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: "#FCEDF0", color: "#7E2435" }}>Overdue</span>
                         )}
                         {p.hasFailed && (
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#FEF3C7", color: "#B45309" }}>
+                          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "#FCF3E1", color: "#9A681C" }}>
                             <CreditCard size={10} /> Failed charge
                           </span>
                         )}
@@ -144,7 +144,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                         )}
                       </div>
                       {p.note && (
-                        <p className="mt-1 text-xs font-medium px-2 py-1 rounded-md max-w-md line-clamp-2" title={p.note} style={{ background: "#FEF9C3", color: "#854D0E" }}>
+                        <p className="mt-1 text-xs font-medium px-2 py-1 rounded-md max-w-md line-clamp-2" title={p.note} style={{ background: "#FBF4E6", color: "#6B4E1E" }}>
                           📝 {p.note}
                         </p>
                       )}
@@ -161,7 +161,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                               <span
                                 key={i}
                                 className="w-4 h-4 rounded-full flex items-center justify-center"
-                                style={{ background: paid ? "#16A34A" : "#E2E8F0" }}
+                                style={{ background: paid ? "#168064" : "#E7E5E1" }}
                                 title={paid ? "Paid" : "Remaining"}
                               >
                                 {paid && <Check size={10} className="text-white" />}
@@ -191,7 +191,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="text-lg font-bold" style={{ color: overdue ? "#DC2626" : "#18181B" }}>
+                    <p className="text-lg font-bold" style={{ color: overdue ? "#A83246" : "#18181B" }}>
                       ${fmtMoney(p.owed)} <span className="text-xs font-medium text-slate-400">CAD left</span>
                     </p>
                     <p className="text-xs text-slate-400">
@@ -208,21 +208,21 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                 {isOpen && (
                   <div className="px-5 pb-4 pl-[4.5rem]">
                     <div className="rounded-lg border overflow-hidden" style={{ borderColor: "#EEF2F7" }}>
-                      <div className="px-3 py-2 text-xs font-semibold text-slate-500 flex items-center gap-1.5" style={{ background: "#F8FAFC" }}>
+                      <div className="px-3 py-2 text-xs font-semibold text-slate-500 flex items-center gap-1.5" style={{ background: "#FAF9F6" }}>
                         <Clock size={12} /> Remaining schedule — what&apos;s left and when
                       </div>
-                      <div className="divide-y" style={{ borderColor: "#F1F5F9" }}>
+                      <div className="divide-y" style={{ borderColor: "#F2F0EC" }}>
                         {p.schedule.map((s, i) => (
                           <div key={i} className="px-3 py-2 flex items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-2 min-w-0">
                               <span className="font-medium text-slate-700 truncate">{s.label}</span>
                               {p.orders.length > 1 && <span className="text-slate-400">#{s.orderNumber}</span>}
-                              {s.overdue && <span className="font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FEE2E2", color: "#991B1B" }}>overdue</span>}
-                              {s.status === "failed" && <span className="font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FEF3C7", color: "#B45309" }}>failed</span>}
+                              {s.overdue && <span className="font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FCEDF0", color: "#7E2435" }}>overdue</span>}
+                              {s.status === "failed" && <span className="font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FCF3E1", color: "#9A681C" }}>failed</span>}
                               {s.hasLink && <Link2 size={11} style={{ color: "#047857" }} />}
                             </div>
                             <div className="flex items-center gap-4 shrink-0">
-                              <span className={s.overdue ? "font-medium" : "text-slate-500"} style={s.overdue ? { color: "#DC2626" } : undefined}>
+                              <span className={s.overdue ? "font-medium" : "text-slate-500"} style={s.overdue ? { color: "#A83246" } : undefined}>
                                 {fmtDue(s.dueDate)}
                               </span>
                               <span className="font-semibold text-slate-800 w-20 text-right">${fmtMoney(s.amount)}</span>

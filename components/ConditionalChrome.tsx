@@ -26,7 +26,7 @@ export default function ConditionalChrome({
       {sidebar}
       <div className="flex flex-col flex-1 overflow-hidden">
         {header}
-        <main className={`flex-1 overflow-y-auto ${fullBleed ? "bg-white" : "p-6"}`}>
+        <main className={`flex-1 overflow-y-auto ${fullBleed ? "" : "p-5 lg:p-8"}`}>
           {children}
         </main>
       </div>

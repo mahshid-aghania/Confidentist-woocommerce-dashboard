@@ -81,16 +81,16 @@ export default async function CollectionsPage() {
   const overdueCount = people.filter((p) => p.overdueAmount > 0).length;
 
   const split = [
-    { name: "Overdue", value: Math.round(totals.overdue), color: "#DC2626" },
+    { name: "Overdue", value: Math.round(totals.overdue), color: "#A83246" },
     { name: "Upcoming", value: Math.round(totals.owed - totals.overdue), color: "#3F3F46" },
   ];
 
   const cards = [
     { label: "People who owe", value: String(totals.people), sub: `${totals.remainingCount} payments left`, color: "#3F3F46", icon: Users },
-    { label: "Due by Dec 31", value: `$${money0(totals.dueByCutoff)}`, sub: "within target window", color: "#B45309", icon: CalendarClock },
-    { label: "Already overdue", value: `$${money0(totals.overdue)}`, sub: `${overdueCount} people past due`, color: "#DC2626", icon: AlertTriangle },
+    { label: "Due by Dec 31", value: `$${money0(totals.dueByCutoff)}`, sub: "within target window", color: "#9A681C", icon: CalendarClock },
+    { label: "Already overdue", value: `$${money0(totals.overdue)}`, sub: `${overdueCount} people past due`, color: "#A83246", icon: AlertTriangle },
     { label: "Total remaining", value: `$${money0(totals.owed)}`, sub: "all unpaid payments", color: "#0D9488", icon: Wallet },
-    { label: "Collected so far", value: `$${money0(totals.collected)}`, sub: `${pctCollected}% of contracted`, color: "#16A34A", icon: CheckCircle2 },
+    { label: "Collected so far", value: `$${money0(totals.collected)}`, sub: `${pctCollected}% of contracted`, color: "#168064", icon: CheckCircle2 },
   ];
 
   return (
@@ -146,7 +146,7 @@ export default async function CollectionsPage() {
       {/* ── KPI cards ──────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {cards.map(({ label, value, sub, color, icon: Icon }) => (
-          <div key={label} className="group bg-white rounded-xl p-4 shadow-sm border hover:shadow-md transition-shadow" style={{ borderColor: "#E9EEF5" }}>
+          <div key={label} className="group bg-white rounded-xl p-4 shadow-sm border hover:shadow-md transition-shadow" style={{ borderColor: "#E7E5E1" }}>
             <div className="flex items-center justify-between">
               <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ background: `${color}15` }}>
                 <Icon size={16} style={{ color }} />
@@ -162,7 +162,7 @@ export default async function CollectionsPage() {
 
       {/* ── Charts row ─────────────────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E9EEF5" }}>
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E7E5E1" }}>
           <div className="flex items-center gap-2 mb-1">
             <TrendingUp size={15} style={{ color: "#3F3F46" }} />
             <h2 className="text-sm font-semibold text-slate-700">Expected collections by month</h2>
@@ -171,7 +171,7 @@ export default async function CollectionsPage() {
           <MonthlyCollections data={monthly} />
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E9EEF5" }}>
+        <div className="bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E7E5E1" }}>
           <div className="flex items-center gap-2 mb-3">
             <Wallet size={15} style={{ color: "#0D9488" }} />
             <h2 className="text-sm font-semibold text-slate-700">Remaining split</h2>
@@ -191,9 +191,9 @@ export default async function CollectionsPage() {
 
       {/* ── Aging ──────────────────────────────────────────────── */}
       {totals.overdue > 0 && (
-        <div className="bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E9EEF5" }}>
+        <div className="bg-white rounded-xl shadow-sm border p-5" style={{ borderColor: "#E7E5E1" }}>
           <div className="flex items-center gap-2 mb-1">
-            <Clock size={15} style={{ color: "#DC2626" }} />
+            <Clock size={15} style={{ color: "#A83246" }} />
             <h2 className="text-sm font-semibold text-slate-700">Overdue aging</h2>
             <span className="ml-auto text-xs text-slate-400">${money(totals.overdue)} past due across {overdueCount} people</span>
           </div>

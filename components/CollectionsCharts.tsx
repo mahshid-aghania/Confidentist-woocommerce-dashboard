@@ -11,7 +11,7 @@ function k(v: number) {
 }
 const money = (v: number) => `$${v.toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const tooltipStyle = { background: "#fff", border: "1px solid #E2E8F0", borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(9,9,11,0.08)" } as const;
+const tooltipStyle = { background: "#fff", border: "1px solid #E7E5E1", borderRadius: 10, fontSize: 12, boxShadow: "0 8px 24px rgba(9,9,11,0.08)" } as const;
 
 export type MonthPoint = { month: string; scheduled: number; overdue: number };
 export type AgingPoint = { bucket: string; amount: number; people: number };
@@ -28,12 +28,12 @@ export function MonthlyCollections({ data }: { data: MonthPoint[] }) {
           </linearGradient>
           <linearGradient id="gOverdue" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#F26A6A" />
-            <stop offset="100%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#A83246" />
           </linearGradient>
         </defs>
-        <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" vertical={false} />
-        <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#94A3B8" }} axisLine={false} tickLine={false} interval={0} />
-        <YAxis tickFormatter={k} tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} width={48} />
+        <CartesianGrid strokeDasharray="3 3" stroke="#F2F0EC" vertical={false} />
+        <XAxis dataKey="month" tick={{ fontSize: 10, fill: "#8A909A" }} axisLine={false} tickLine={false} interval={0} />
+        <YAxis tickFormatter={k} tick={{ fontSize: 11, fill: "#8A909A" }} axisLine={false} tickLine={false} width={48} />
         <Tooltip
           cursor={{ fill: "rgba(63,63,70,0.05)" }}
           contentStyle={tooltipStyle}
@@ -79,7 +79,7 @@ export function OverdueAging({ data }: { data: AgingPoint[] }) {
               {d.people} {d.people === 1 ? "person" : "people"} · <span className="font-semibold text-slate-700">{money(d.amount)}</span>
             </span>
           </div>
-          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "#F1F5F9" }}>
+          <div className="h-2.5 rounded-full overflow-hidden" style={{ background: "#F2F0EC" }}>
             <div
               className="h-full rounded-full transition-all"
               style={{ width: `${Math.max(d.amount > 0 ? 6 : 0, (d.amount / max) * 100)}%`, background: tone[i] }}

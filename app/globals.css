@@ -1,53 +1,159 @@
 @import "tailwindcss";
 
+/* ══════════════════════════════════════════════════════════════════════════
+   ConfiDentist design system
+   Obsidian navigation · warm ivory canvas · champagne accents · muted
+   emerald / amber / burgundy for money states. Every page reads these tokens.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root {
+  /* Navigation */
+  --cd-nav: #0C0C0E;
+  --cd-nav-2: #19191D;
+  --cd-nav-hover: #232328;
+  --cd-nav-border: #2A2A2F;
+  --cd-nav-text: #A3A3AB;
+
+  /* Accent */
+  --cd-gold: #C5A572;
+  --cd-gold-2: #E5D5B9;
+  --cd-gold-ink: #8A6D3B;     /* gold dark enough for text on white (AA) */
+
+  /* Canvas & surfaces */
+  --cd-bg: #F8F7F4;
+  --cd-surface: #FFFFFF;
+  --cd-surface-2: #FBFAF8;   /* table header, subtle fills */
+  --cd-hover: #F6F4EF;       /* warm row hover */
+  --cd-selected: #F7F1E6;    /* selected row */
+
+  /* Text */
+  --cd-ink: #17181C;
+  --cd-ink-2: #68707E;
+  --cd-ink-3: #8A909A;       /* muted, still ≥ 3:1 for 12px+ meta */
+
+  /* Lines */
+  --cd-line: #E7E5E1;
+  --cd-line-soft: #F0EEEA;
+
+  /* Money states */
+  --cd-success: #168064;  --cd-success-bg: #EAF6F0;
+  --cd-warning: #9A681C;  --cd-warning-bg: #FCF3E1;
+  --cd-danger:  #A83246;  --cd-danger-bg:  #FCEDF0;
+
+  /* Shape & depth */
+  --cd-radius: 12px;
+  --cd-radius-sm: 8px;
+  --cd-shadow: 0 1px 2px rgba(23, 24, 28, 0.04), 0 1px 1px rgba(23, 24, 28, 0.02);
+  --cd-shadow-lg: 0 1px 2px rgba(23, 24, 28, 0.04), 0 12px 32px -16px rgba(23, 24, 28, 0.18);
+  --cd-ring: 0 0 0 3px rgba(197, 165, 114, 0.35);
+
+  --cd-ease: cubic-bezier(.2, .7, .2, 1);
+  --cd-fast: 160ms;
+
+  --cd-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cd-display: "Manrope", "Inter", system-ui, sans-serif;
+}
+
 @theme inline {
-  /* Confidentist Brand Palette */
-  --color-brand-900: #09090B;
-  --color-brand-800: #18181B;
-  --color-brand-700: #18181B;
-  --color-brand-600: #27272A;
-  --color-brand-500: #3F3F46;
-  --color-brand-400: #52525B;
-  --color-brand-300: #A1A1AA;
-  --color-brand-200: #D4D4D8;
-  --color-brand-100: #F4F4F5;
-  --color-brand-50:  #FAFAFA;
+  /* Brand scale (kept for existing classes) */
+  --color-brand-900: #0C0C0E;
+  --color-brand-800: #17181C;
+  --color-brand-700: #19191D;
+  --color-brand-600: #232328;
+  --color-brand-500: #3A3A40;
+  --color-brand-400: #55555C;
+  --color-brand-300: #A3A3AB;
+  --color-brand-200: #D9D6CF;
+  --color-brand-100: #F2F0EC;
+  --color-brand-50:  #FAF9F6;
 
-  --color-teal-600: #0D9488;
-  --color-teal-500: #14B8A6;
-  --color-teal-100: #CCFBF1;
+  /* Warm neutrals replace Tailwind's cool slate everywhere */
+  --color-slate-50:  #FAF9F6;
+  --color-slate-100: #F2F0EC;
+  --color-slate-200: #E7E5E1;
+  --color-slate-300: #CFCCC5;
+  --color-slate-400: #8A909A;
+  --color-slate-500: #68707E;
+  --color-slate-600: #4C525C;
+  --color-slate-700: #2C2E34;
+  --color-slate-800: #17181C;
+  --color-slate-900: #0C0C0E;
 
-  --color-gold-500: #F59E0B;
-  --color-gold-100: #FEF3C7;
+  /* Champagne stands in for the old pale-blue accents on dark panels */
+  --color-blue-100: #F1E8D8;
+  --color-blue-200: #E5D5B9;
 
-  --color-sidebar: #09090B;
-  --color-sidebar-hover: #18181B;
-  --color-sidebar-text: #A1A1AA;
-  --color-sidebar-active: #FAFAFA;
+  --color-gold-500: #C5A572;
+  --color-gold-100: #F4ECDD;
+
+  --color-sidebar: #0C0C0E;
+  --color-sidebar-hover: #232328;
+  --color-sidebar-text: #A3A3AB;
+  --color-sidebar-active: #FFFFFF;
 
   --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Manrope", "Inter", system-ui, sans-serif;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
-  background: radial-gradient(1200px 500px at 100% -10%, #F4F4F5 0%, rgba(232,237,248,0) 60%), #F1F5F9;
-  color: #18181B;
-  font-family: "Inter", system-ui, sans-serif;
+  background: var(--cd-bg);
+  color: var(--cd-ink);
+  font-family: var(--cd-font);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   margin: 0;
 }
 
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #F1F5F9; }
-::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+h1, h2, h3, .font-display { font-family: var(--cd-display); letter-spacing: -0.015em; }
+
+/* Money always lines up */
+.tabular, .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+/* Visible, on-brand keyboard focus everywhere */
+:where(a, button, input, select, textarea, summary, [role="button"], [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--cd-ring);
+  border-radius: 6px;
+}
+
+::selection { background: #EADFC9; color: var(--cd-ink); }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D9D6CF; border-radius: 8px; border: 2px solid var(--cd-bg); }
+::-webkit-scrollbar-thumb:hover { background: #BDB8AE; }
 
 /* Cards lift slightly on hover (opt-in) */
-.lift { transition: transform .18s ease, box-shadow .18s ease; }
-.lift:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgba(9,9,11, 0.22); }
+.lift { transition: transform var(--cd-fast) var(--cd-ease), box-shadow var(--cd-fast) var(--cd-ease); }
+.lift:hover { transform: translateY(-1px); box-shadow: var(--cd-shadow-lg); }
 
-@keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.fade-up { animation: fade-up .35s ease both; }
-@media (prefers-reduced-motion: reduce) { .fade-up, .lift { animation: none; transition: none; } .lift:hover { transform: none; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fade-up .22s var(--cd-ease) both; }
+
+/* Skeleton shimmer for loading states */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #EFEDE8 0%, #F7F5F1 50%, #EFEDE8 100%);
+  background-size: 200% 100%;
+  animation: cd-shimmer 1.2s ease-in-out infinite;
+}
+@keyframes cd-shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  .lift:hover { transform: none; }
+}
+
+/* Header search field */
+.cd-search {
+  background: #F4F2EE;
+  border: 1px solid transparent;
+  color: var(--cd-ink-2);
+  transition: background var(--cd-fast) var(--cd-ease), border-color var(--cd-fast) var(--cd-ease), box-shadow var(--cd-fast) var(--cd-ease);
+}
+.cd-search:hover { background: #F0EEE9; }
+.cd-search:focus-within { background: #fff; border-color: var(--cd-gold); box-shadow: var(--cd-ring); color: var(--cd-ink); }
+.cd-pop { animation: cd-pop 160ms var(--cd-ease) both; transform-origin: top right; }
+@keyframes cd-pop { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }

@@ -21,16 +21,16 @@ function fmt(amount: number) {
 }
 
 function TxnStatusIcon({ status }: { status: Transaction["status"] }) {
-  if (status === "success") return <CheckCircle2 size={14} style={{ color: "#16A34A" }} />;
-  if (status === "failed")  return <XCircle      size={14} style={{ color: "#DC2626" }} />;
-  return                          <Clock         size={14} style={{ color: "#D97706" }} />;
+  if (status === "success") return <CheckCircle2 size={14} style={{ color: "#168064" }} />;
+  if (status === "failed")  return <XCircle      size={14} style={{ color: "#A83246" }} />;
+  return                          <Clock         size={14} style={{ color: "#9A681C" }} />;
 }
 
 function TxnStatusBadge({ status }: { status: Transaction["status"] }) {
   const styles = {
-    success: { bg: "#DCFCE7", color: "#15803D", label: "Success" },
-    failed:  { bg: "#FEE2E2", color: "#DC2626", label: "Failed"  },
-    pending: { bg: "#FEF3C7", color: "#B45309", label: "Pending" },
+    success: { bg: "#EAF6F0", color: "#168064", label: "Success" },
+    failed:  { bg: "#FCEDF0", color: "#A83246", label: "Failed"  },
+    pending: { bg: "#FCF3E1", color: "#9A681C", label: "Pending" },
   }[status];
   return (
     <span className="text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: styles.bg, color: styles.color }}>
@@ -92,10 +92,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const progressPct = order.amount > 0 ? Math.round((order.paidAmount / order.amount) * 100) : 0;
 
   const orderStatusStyle: Record<string, { bg: string; color: string; label: string }> = {
-    completed:  { bg: "#DCFCE7", color: "#15803D", label: "Completed"  },
+    completed:  { bg: "#EAF6F0", color: "#168064", label: "Completed"  },
     processing: { bg: "#DBEAFE", color: "#18181B", label: "Processing" },
-    refunded:   { bg: "#FEE2E2", color: "#DC2626", label: "Refunded"   },
-    pending:    { bg: "#FEF3C7", color: "#B45309", label: "Pending"    },
+    refunded:   { bg: "#FCEDF0", color: "#A83246", label: "Refunded"   },
+    pending:    { bg: "#FCF3E1", color: "#9A681C", label: "Pending"    },
   };
   const st = orderStatusStyle[order.status];
 
@@ -135,7 +135,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             {/* Alert badges */}
             <div className="mt-3 flex flex-wrap gap-2">
               {isOverdue && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#FECACA", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#F2D3D9", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
                   <AlertTriangle size={12} /> {plan!.overdueDays} day{plan!.overdueDays !== 1 ? "s" : ""} overdue
                 </span>
               )}
@@ -145,7 +145,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </span>
               )}
               {hasFailed && (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#FECACA", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold" style={{ background: "rgba(220,38,38,0.22)", color: "#F2D3D9", boxShadow: "inset 0 0 0 1px rgba(254,202,202,0.35)" }}>
                   <XCircle size={12} /> Failed payment
                 </span>
               )}
@@ -169,7 +169,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="grid lg:grid-cols-3 gap-4">
 
         {/* Payment Summary */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
+        <div className="lg:col-span-2 bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E7E5E1", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
           <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <Receipt size={15} style={{ color: "#18181B" }} /> Payment Summary
           </h2>
@@ -203,7 +203,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           {/* Tax, shipping & coupon */}
           {order.taxFacts && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-lg p-3" style={{ background: "#F8FAFC", border: "1px solid #E2E8F0" }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-lg p-3" style={{ background: "#FAF9F6", border: "1px solid #E7E5E1" }}>
               <div>
                 <p className="text-xs text-slate-400 mb-1">Total Tax</p>
                 <p className="text-sm font-semibold text-slate-800">{fmt(order.taxFacts.totalTax)}</p>
@@ -220,7 +220,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </div>
               <div>
                 <p className="text-xs text-slate-400 mb-1">Tax Paid So Far</p>
-                <p className="text-sm font-semibold" style={{ color: "#16A34A" }}>
+                <p className="text-sm font-semibold" style={{ color: "#168064" }}>
                   {fmt(order.transactions.filter((t) => t.status === "success").reduce((a, t) => a + (t.tax || 0), 0))}
                 </p>
               </div>
@@ -235,19 +235,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 {fmt(order.paidAmount)} <span className="font-normal text-slate-400">/ {fmt(order.amount)} CAD</span>
               </span>
             </div>
-            <div className="h-2 rounded-full overflow-hidden" style={{ background: "#F1F5F9" }}>
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: "#F2F0EC" }}>
               <div
                 className="h-full rounded-full"
                 style={{
                   width: `${progressPct}%`,
-                  background: progressPct === 100 ? "#16A34A" : isOverdue ? "#DC2626" : "#3F3F46",
+                  background: progressPct === 100 ? "#168064" : isOverdue ? "#A83246" : "#3F3F46",
                 }}
               />
             </div>
             <div className="flex justify-between mt-1">
               <span className="text-xs text-slate-400">{progressPct}% paid</span>
               {remainingAmount > 0 && (
-                <span className="text-xs font-medium" style={{ color: isOverdue ? "#DC2626" : "#64748B" }}>
+                <span className="text-xs font-medium" style={{ color: isOverdue ? "#A83246" : "#68707E" }}>
                   {fmt(remainingAmount)} remaining
                 </span>
               )}
@@ -256,8 +256,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
           {/* Installment plan detail */}
           {plan && (
-            <div className="rounded-lg p-4 space-y-3" style={{ background: isOverdue ? "#FEF2F2" : "#F8FAFC", border: `1px solid ${isOverdue ? "#FECACA" : "#E2E8F0"}` }}>
-              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: isOverdue ? "#991B1B" : "#475569" }}>
+            <div className="rounded-lg p-4 space-y-3" style={{ background: isOverdue ? "#FDF5F6" : "#FAF9F6", border: `1px solid ${isOverdue ? "#F2D3D9" : "#E7E5E1"}` }}>
+              <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: isOverdue ? "#7E2435" : "#4C525C" }}>
                 Installment Plan
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -267,11 +267,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </div>
                 <div>
                   <p className="text-xs text-slate-400">Paid</p>
-                  <p className="text-sm font-bold" style={{ color: "#16A34A" }}>{plan.paidInstallments}</p>
+                  <p className="text-sm font-bold" style={{ color: "#168064" }}>{plan.paidInstallments}</p>
                 </div>
                 <div>
                   <p className="text-xs text-slate-400">Remaining</p>
-                  <p className="text-sm font-bold" style={{ color: isOverdue ? "#DC2626" : "#18181B" }}>
+                  <p className="text-sm font-bold" style={{ color: isOverdue ? "#A83246" : "#18181B" }}>
                     {plan.totalInstallments - plan.paidInstallments}
                   </p>
                 </div>
@@ -294,15 +294,15 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       <div
                         className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white"
                         style={{
-                          background: paid ? "linear-gradient(135deg,#22C55E,#15803D)" : overdue ? "linear-gradient(135deg,#F87171,#DC2626)" : "#CBD5E1",
-                          boxShadow: paid ? "0 0 0 3px #DCFCE7" : overdue ? "0 0 0 3px #FEE2E2" : "none",
+                          background: paid ? "linear-gradient(135deg,#22C55E,#168064)" : overdue ? "linear-gradient(135deg,#F87171,#A83246)" : "#CFCBC3",
+                          boxShadow: paid ? "0 0 0 3px #EAF6F0" : overdue ? "0 0 0 3px #FCEDF0" : "none",
                         }}
                         title={paid ? `Paid` : overdue ? `Overdue ${plan.overdueDays}d` : "Upcoming"}
                       >
                         {i + 1}
                       </div>
                       {i < plan.totalInstallments - 1 && (
-                        <div className="w-6 h-0.5" style={{ background: paid ? "#16A34A" : "#E2E8F0" }} />
+                        <div className="w-6 h-0.5" style={{ background: paid ? "#168064" : "#E7E5E1" }} />
                       )}
                     </div>
                   );
@@ -317,7 +317,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         </div>
 
         {/* Customer info */}
-        <div className="bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
+        <div className="bg-white rounded-2xl p-5 border space-y-4 fade-up" style={{ borderColor: "#E7E5E1", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
           <h2 className="text-sm font-semibold text-slate-700 flex items-center gap-2">
             <User size={15} style={{ color: "#18181B" }} /> Customer
           </h2>
@@ -332,11 +332,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </a>
             </div>
           </div>
-          <hr style={{ borderColor: "#F1F5F9" }} />
+          <hr style={{ borderColor: "#F2F0EC" }} />
           <AddressCard title="Billing Address" address={order.billingAddress} />
           {order.shippingAddress && (
             <>
-              <hr style={{ borderColor: "#F1F5F9" }} />
+              <hr style={{ borderColor: "#F2F0EC" }} />
               <AddressCard title="Shipping Address" address={order.shippingAddress} />
             </>
           )}
@@ -356,8 +356,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
       {/* Payments at a glance */}
       {glance.length > 0 && (
-        <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
-          <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F1F5F9" }}>
+        <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E7E5E1", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
+          <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F2F0EC" }}>
             <Wallet size={15} style={{ color: "#18181B" }} />
             <h2 className="text-sm font-semibold text-slate-700">Payments at a glance</h2>
             <span className="ml-auto text-xs font-medium text-slate-500">
@@ -369,8 +369,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       )}
 
       {/* Transaction history */}
-      <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
-        <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E7E5E1", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
+        <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F2F0EC" }}>
           <CreditCard size={15} style={{ color: "#18181B" }} />
           <h2 className="text-sm font-semibold text-slate-700">Transaction History</h2>
           <span className="text-xs text-slate-400 ml-auto">{order.transactions.length} transaction{order.transactions.length !== 1 ? "s" : ""}</span>
@@ -387,14 +387,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   <p className="text-xs font-medium text-slate-700">{txn.method}</p>
                   <p className="text-xs text-slate-400 mt-0.5">{txn.gateway} · {txn.date}</p>
                   {txn.note && (
-                    <p className="text-xs mt-1" style={{ color: txn.status === "failed" ? "#DC2626" : txn.status === "pending" ? "#B45309" : "#64748B" }}>
+                    <p className="text-xs mt-1" style={{ color: txn.status === "failed" ? "#A83246" : txn.status === "pending" ? "#9A681C" : "#68707E" }}>
                       {txn.note}
                     </p>
                   )}
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-sm font-semibold" style={{ color: txn.amount < 0 ? "#DC2626" : "#18181B" }}>
+                <p className="text-sm font-semibold" style={{ color: txn.amount < 0 ? "#A83246" : "#18181B" }}>
                   {fmt(txn.amount)} CAD
                 </p>
                 {txn.tax != null && (

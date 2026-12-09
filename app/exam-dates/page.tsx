@@ -88,10 +88,10 @@ export default function ExamDatesPage() {
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {exams.map((exam) => {
           const fillPct = Math.round((exam.registered / exam.capacity) * 100);
-          const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#18181B" : "#B45309";
-          const statusBg    = exam.status === "Open" ? "#DCFCE7"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FEF3C7";
+          const statusColor = exam.status === "Open" ? "#168064" : exam.status === "Upcoming" ? "#18181B" : "#9A681C";
+          const statusBg    = exam.status === "Open" ? "#EAF6F0"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FCF3E1";
           return (
-            <div key={exam.name} className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
+            <div key={exam.name} className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
               <div className="h-1.5" style={{ background: exam.color }} />
               <div className="p-5">
                 <div className="flex items-start justify-between mb-3">
@@ -149,24 +149,24 @@ export default function ExamDatesPage() {
       </div>
 
       {/* Timeline Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b" style={{ borderColor: "#F2F0EC" }}>
           <h3 className="text-sm font-semibold text-slate-700">Full Exam Schedule</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ background: "#F8FAFC" }}>
+              <tr style={{ background: "#FAF9F6" }}>
                 {["Exam", "Date", "Location", "Registered", "Capacity", "Fill Rate", "Status"].map(h => (
                   <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#F8FAFC" }}>
+            <tbody className="divide-y" style={{ borderColor: "#FAF9F6" }}>
               {[...exams].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()).map((exam) => {
                 const fillPct = Math.round((exam.registered / exam.capacity) * 100);
-                const statusColor = exam.status === "Open" ? "#15803D" : exam.status === "Upcoming" ? "#18181B" : "#B45309";
-                const statusBg    = exam.status === "Open" ? "#DCFCE7"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FEF3C7";
+                const statusColor = exam.status === "Open" ? "#168064" : exam.status === "Upcoming" ? "#18181B" : "#9A681C";
+                const statusBg    = exam.status === "Open" ? "#EAF6F0"  : exam.status === "Upcoming" ? "#DBEAFE"  : "#FCF3E1";
                 return (
                   <tr key={exam.name} className="hover:bg-slate-50 transition-colors">
                     <td className="px-5 py-3.5">

@@ -3,10 +3,10 @@ import { getOrders } from "@/lib/db";
 import { ShoppingCart, DollarSign, RefreshCw, Clock, AlertTriangle, CreditCard } from "lucide-react";
 
 const statusStyle: Record<string, { bg: string; color: string; label: string }> = {
-  completed:  { bg: "#DCFCE7", color: "#15803D", label: "Completed"  },
+  completed:  { bg: "#EAF6F0", color: "#168064", label: "Completed"  },
   processing: { bg: "#DBEAFE", color: "#18181B", label: "Processing" },
-  refunded:   { bg: "#FEE2E2", color: "#DC2626", label: "Refunded"   },
-  pending:    { bg: "#FEF3C7", color: "#B45309", label: "Pending"    },
+  refunded:   { bg: "#FCEDF0", color: "#A83246", label: "Refunded"   },
+  pending:    { bg: "#FCF3E1", color: "#9A681C", label: "Pending"    },
 };
 
 const PER_PAGE = 50;
@@ -38,9 +38,9 @@ export default async function OrdersPage({
           { label: "Completed",        value: completed.toLocaleString(),   icon: ShoppingCart,  color: "#0D9488" },
           { label: "Processing",       value: processing.toLocaleString(),  icon: Clock,         color: "#F59E0B" },
           { label: "Refunded",         value: refunded.toLocaleString(),    icon: RefreshCw,     color: "#EF4444" },
-          { label: "Overdue Payments", value: lateCount.toLocaleString(),   icon: AlertTriangle, color: "#DC2626" },
+          { label: "Overdue Payments", value: lateCount.toLocaleString(),   icon: AlertTriangle, color: "#A83246" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E2E8F0" }}>
+          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E7E5E1" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${color}18` }}>
               <Icon size={18} style={{ color }} />
             </div>
@@ -54,9 +54,9 @@ export default async function OrdersPage({
 
       {/* Overdue Warning */}
       {lateCount > 0 && (
-        <div className="flex items-center gap-3 px-5 py-3.5 rounded-xl border" style={{ background: "#FEF2F2", borderColor: "#FECACA" }}>
-          <AlertTriangle size={16} style={{ color: "#DC2626" }} className="shrink-0" />
-          <p className="text-sm" style={{ color: "#991B1B" }}>
+        <div className="flex items-center gap-3 px-5 py-3.5 rounded-xl border" style={{ background: "#FDF5F6", borderColor: "#F2D3D9" }}>
+          <AlertTriangle size={16} style={{ color: "#A83246" }} className="shrink-0" />
+          <p className="text-sm" style={{ color: "#7E2435" }}>
             <span className="font-semibold">{lateCount} order{lateCount > 1 ? "s" : ""}</span> have overdue installment payments.{" "}
             <Link href="/wc-orders" className="underline font-semibold">View in WC Orders →</Link>
           </p>
@@ -64,8 +64,8 @@ export default async function OrdersPage({
       )}
 
       {/* Orders Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: "#F2F0EC" }}>
           <h3 className="text-sm font-semibold text-slate-700">
             All Orders <span className="font-normal text-slate-400">({orders.length.toLocaleString()} total)</span>
           </h3>
@@ -76,7 +76,7 @@ export default async function OrdersPage({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ background: "#F8FAFC" }}>
+              <tr style={{ background: "#FAF9F6" }}>
                 {["Order", "Student", "Date", "Course", "Payment", "Paid / Total", "Status"].map(h => (
                   <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
                     {h}
@@ -84,7 +84,7 @@ export default async function OrdersPage({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#F8FAFC" }}>
+            <tbody className="divide-y" style={{ borderColor: "#FAF9F6" }}>
               {pageOrders.map((o) => {
                 const st      = statusStyle[o.status];
                 const overdue = o.installmentPlan?.overdueDays ?? 0;
@@ -106,7 +106,7 @@ export default async function OrdersPage({
                         {o.orderId}
                       </Link>
                       {overdue > 0 && (
-                        <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FEE2E2", color: "#DC2626" }}>
+                        <span className="ml-2 text-xs font-semibold px-1.5 py-0.5 rounded" style={{ background: "#FCEDF0", color: "#A83246" }}>
                           {overdue}d late
                         </span>
                       )}
@@ -157,7 +157,7 @@ export default async function OrdersPage({
         </div>
 
         {/* Pagination */}
-        <div className="px-6 py-4 border-t flex items-center justify-between" style={{ borderColor: "#F1F5F9" }}>
+        <div className="px-6 py-4 border-t flex items-center justify-between" style={{ borderColor: "#F2F0EC" }}>
           <p className="text-xs text-slate-400">
             Showing {((page-1)*PER_PAGE)+1}–{Math.min(page*PER_PAGE, orders.length)} of {orders.length.toLocaleString()} orders
           </p>
@@ -166,7 +166,7 @@ export default async function OrdersPage({
               <Link
                 href={`/orders?page=${page - 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
+                style={{ borderColor: "#E7E5E1", color: "#18181B" }}
               >
                 ← Prev
               </Link>
@@ -178,7 +178,7 @@ export default async function OrdersPage({
               <Link
                 href={`/orders?page=${page + 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
+                style={{ borderColor: "#E7E5E1", color: "#18181B" }}
               >
                 Next →
               </Link>
