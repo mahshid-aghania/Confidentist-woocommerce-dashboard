@@ -17,7 +17,7 @@ export default async function CoursesPage() {
           { label: "Total Sold",       value: totalSold.toString(),       icon: TrendingUp,  color: "#3F3F46" },
           { label: "Active Students",  value: totalActive.toString(),     icon: Users,       color: "#F59E0B" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E2E8F0" }}>
+          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E7E5E1" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${color}18` }}>
               <Icon size={18} style={{ color }} />
             </div>
@@ -35,7 +35,7 @@ export default async function CoursesPage() {
           const maxSold = Math.max(...courses.map(x => x.sold));
           const pct = Math.round((c.sold / maxSold) * 100);
           return (
-            <div key={c.id} className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
+            <div key={c.id} className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
               {/* Color top bar */}
               <div className="h-1.5" style={{ background: c.color }} />
               <div className="p-5">
@@ -60,7 +60,7 @@ export default async function CoursesPage() {
                     { label: "Active",  value: c.active },
                     { label: "Revenue", value: `$${(c.revenue/1000).toFixed(0)}k` },
                   ].map(({ label, value }) => (
-                    <div key={label} className="text-center p-2 rounded-lg" style={{ background: "#F8FAFC" }}>
+                    <div key={label} className="text-center p-2 rounded-lg" style={{ background: "#FAF9F6" }}>
                       <p className="text-sm font-bold text-slate-700">{value}</p>
                       <p className="text-xs text-slate-400">{label}</p>
                     </div>

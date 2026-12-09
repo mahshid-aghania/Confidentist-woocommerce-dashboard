@@ -39,17 +39,18 @@ const MONTHS = [
   "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 
-// WooCommerce order-status pill styling, matched to the screenshot.
+// Order-status pill colours (ConfiDentist palette: emerald paid, amber in progress,
+// burgundy failed, warm neutral otherwise).
 const STATUS: Record<string, { label: string; bg: string; color: string }> = {
-  completed:       { label: "Completed",       bg: "#c8d7e1", color: "#2e4453" },
-  "partially-paid":{ label: "Partially Paid",  bg: "#e5e5e5", color: "#2c3338" },
-  refunded:        { label: "Refunded",        bg: "#e5e5e5", color: "#2c3338" },
-  failed:          { label: "Failed",          bg: "#eba3a3", color: "#3c1313" },
-  processing:      { label: "Processing",      bg: "#c6e1c6", color: "#2c4700" },
-  "on-hold":       { label: "On hold",         bg: "#f8dda7", color: "#573b00" },
-  pending:         { label: "Pending payment", bg: "#e5e5e5", color: "#2c3338" },
-  cancelled:       { label: "Cancelled",       bg: "#e5e5e5", color: "#2c3338" },
-  "checkout-draft":{ label: "Draft",           bg: "#e5e5e5", color: "#2c3338" },
+  completed:       { label: "Completed",       bg: "#EAF6F0", color: "#168064" },
+  "partially-paid":{ label: "Partially Paid",  bg: "#FCF3E1", color: "#9A681C" },
+  refunded:        { label: "Refunded",        bg: "#F2F0EC", color: "#4C525C" },
+  failed:          { label: "Failed",          bg: "#FCEDF0", color: "#A83246" },
+  processing:      { label: "Processing",      bg: "#EEF4F1", color: "#2F6B57" },
+  "on-hold":       { label: "On hold",         bg: "#FCF3E1", color: "#9A681C" },
+  pending:         { label: "Pending payment", bg: "#F2F0EC", color: "#4C525C" },
+  cancelled:       { label: "Cancelled",       bg: "#F2F0EC", color: "#68707E" },
+  "checkout-draft":{ label: "Draft",           bg: "#F2F0EC", color: "#68707E" },
 };
 
 function titleCase(s: string): string {
@@ -59,7 +60,7 @@ function titleCase(s: string): string {
 }
 
 export function statusInfo(status: string) {
-  return STATUS[status] || { label: titleCase(status), bg: "#e5e5e5", color: "#2c3338" };
+  return STATUS[status] || { label: titleCase(status), bg: "#F2F0EC", color: "#4C525C" };
 }
 
 // Format a WooCommerce local datetime string ("2026-10-11T17:51:49") as

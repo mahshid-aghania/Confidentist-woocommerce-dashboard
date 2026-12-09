@@ -31,8 +31,8 @@ export default function SyncPanel() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-      <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F1F5F9" }}>
+    <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+      <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: "#F2F0EC" }}>
         <Database size={16} style={{ color: "#18181B" }} />
         <h3 className="text-sm font-semibold text-slate-700">WooCommerce → Supabase Sync</h3>
       </div>
@@ -51,7 +51,7 @@ export default function SyncPanel() {
               onChange={(e) => setOrderNo(e.target.value)}
               placeholder="e.g. 58527"
               className="w-full px-3 py-2 rounded-lg border text-sm text-slate-700 outline-none"
-              style={{ borderColor: "#E2E8F0", background: "#F8FAFC" }}
+              style={{ borderColor: "#E7E5E1", background: "#FAF9F6" }}
             />
           </div>
           <button

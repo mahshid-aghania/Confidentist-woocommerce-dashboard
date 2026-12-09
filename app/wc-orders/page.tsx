@@ -3,11 +3,12 @@ import { after } from "next/server";
 import { monthOptions, monthToRange, type OrdersQuery } from "@/lib/wc-orders";
 import { dbOrderRows, fetchDbOrdersPage } from "@/lib/site-orders";
 import { searchOrders } from "@/lib/search";
-import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable } from "@/lib/db";
+import { getInstallmentSummaryByOrderNumbers, getReceivables, getNotesByOrderNumbers, staffNote, type InstallmentSummary, type Receivable, type ReceivablesResult } from "@/lib/db";
 import { reconcileRecentPayments } from "@/lib/live-payments";
 import WcOrdersClient from "./WcOrdersClient";
 import { mergedInto, mergeGroupOf, mergedName, MERGE_GROUPS, HIDDEN_ORDERS, isHiddenOrder } from "@/lib/merged-orders";
 import OverdueBanner from "./OverdueBanner";
+import OrdersOverview from "./OrdersOverview";
 
 export const dynamic = "force-dynamic";
 
@@ -128,8 +129,10 @@ export default async function WcOrdersPage({
   // Overdue students — the old Accountant "call list", now live from Supabase.
   // Surfaced as a banner on top of WC Orders so staff still see who's behind.
   let overdue: Receivable[] = [];
+  let receivables: ReceivablesResult | null = null;
   try {
     const rec = await getReceivables();
+    receivables = rec;
     overdue = rec.people
       .filter((p) => p.overdueAmount > 0)
       .sort((a, b) => b.overdueAmount - a.overdueAmount);
@@ -149,7 +152,20 @@ export default async function WcOrdersPage({
 
   return (
     <>
-      <OverdueBanner people={overdue} />
+      <div className="cd-page">
+        <OrdersOverview
+          total={result!.total}
+          scope={
+            customerRaw.trim() ? `Matching “${customerRaw.trim()}”`
+            : month ? `Placed in ${months.find((m) => m.value === month)?.label || month}`
+            : "All orders · website and WooCommerce"
+          }
+          receivables={receivables}
+          overdueCount={overdue.length}
+          overdueAmount={overdue.reduce((a, p) => a + p.overdueAmount, 0)}
+        />
+        <OverdueBanner people={overdue} />
+      </div>
       <WcOrdersClient
         orders={result!.orders}
         total={result!.total}

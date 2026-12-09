@@ -3,9 +3,9 @@ import { getStudentsPage, getStudentStats } from "@/lib/db";
 import { Users, UserCheck, UserX } from "lucide-react";
 
 const statusStyle: Record<string, { bg: string; color: string }> = {
-  active:    { bg: "#DCFCE7", color: "#15803D" },
+  active:    { bg: "#EAF6F0", color: "#168064" },
   completed: { bg: "#DBEAFE", color: "#18181B" },
-  inactive:  { bg: "#F1F5F9", color: "#64748B" },
+  inactive:  { bg: "#F2F0EC", color: "#68707E" },
 };
 
 const PER_PAGE = 50;
@@ -35,9 +35,9 @@ export default async function StudentsPage({
         {[
           { label: "Active Students",    value: active,    icon: Users,     color: "#18181B" },
           { label: "Completed",          value: completed, icon: UserCheck, color: "#0D9488" },
-          { label: "Inactive / Refunded",value: inactive,  icon: UserX,     color: "#94A3B8" },
+          { label: "Inactive / Refunded",value: inactive,  icon: UserX,     color: "#8A909A" },
         ].map(({ label, value, icon: Icon, color }) => (
-          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E2E8F0" }}>
+          <div key={label} className="bg-white rounded-xl p-5 shadow-sm border flex items-center gap-4" style={{ borderColor: "#E7E5E1" }}>
             <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" style={{ background: `${color}18` }}>
               <Icon size={18} style={{ color }} />
             </div>
@@ -50,8 +50,8 @@ export default async function StudentsPage({
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E2E8F0" }}>
-        <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: "#F1F5F9" }}>
+      <div className="bg-white rounded-xl shadow-sm border overflow-hidden" style={{ borderColor: "#E7E5E1" }}>
+        <div className="px-6 py-4 border-b flex items-center justify-between" style={{ borderColor: "#F2F0EC" }}>
           <h3 className="text-sm font-semibold text-slate-700">
             All Students <span className="font-normal text-slate-400">({total.toLocaleString()} total)</span>
           </h3>
@@ -60,7 +60,7 @@ export default async function StudentsPage({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr style={{ background: "#F8FAFC" }}>
+              <tr style={{ background: "#FAF9F6" }}>
                 {["Student", "Country", "Courses", "Enrolled", "Exam Date", "Status"].map(h => (
                   <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wide">
                     {h}
@@ -68,7 +68,7 @@ export default async function StudentsPage({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y" style={{ borderColor: "#F8FAFC" }}>
+            <tbody className="divide-y" style={{ borderColor: "#FAF9F6" }}>
               {pageStudents.map((s) => {
                 const st = statusStyle[s.status];
                 return (
@@ -114,7 +114,7 @@ export default async function StudentsPage({
         </div>
 
         {/* Pagination */}
-        <div className="px-6 py-4 border-t flex items-center justify-between" style={{ borderColor: "#F1F5F9" }}>
+        <div className="px-6 py-4 border-t flex items-center justify-between" style={{ borderColor: "#F2F0EC" }}>
           <p className="text-xs text-slate-400">
             Showing {((page-1)*PER_PAGE)+1}–{Math.min(page*PER_PAGE, total)} of {total.toLocaleString()} students
           </p>
@@ -123,7 +123,7 @@ export default async function StudentsPage({
               <Link
                 href={`/students?page=${page - 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
+                style={{ borderColor: "#E7E5E1", color: "#18181B" }}
               >
                 ← Prev
               </Link>
@@ -133,7 +133,7 @@ export default async function StudentsPage({
               <Link
                 href={`/students?page=${page + 1}`}
                 className="text-xs px-3 py-1.5 rounded-lg border font-medium hover:bg-slate-50"
-                style={{ borderColor: "#E2E8F0", color: "#18181B" }}
+                style={{ borderColor: "#E7E5E1", color: "#18181B" }}
               >
                 Next →
               </Link>
