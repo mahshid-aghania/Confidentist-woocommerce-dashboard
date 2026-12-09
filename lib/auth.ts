@@ -69,10 +69,10 @@ export async function checkCredentials(username: string, password: string): Prom
   const u = username.trim();
   const adminUser = process.env.DASHBOARD_USER;
   const adminPass = process.env.DASHBOARD_PASS;
-  if (adminUser && adminPass && safeEqual(u, adminUser) && safeEqual(password, adminPass)) {
+  if (adminUser && adminPass && safeEqual(u.toLowerCase(), adminUser.toLowerCase()) && safeEqual(password, adminPass)) {
     return { username: adminUser, name: "Admin" };
   }
-  const staff = STAFF_USERS.find((s) => s.username === u);
+  const staff = STAFF_USERS.find((s) => s.username.toLowerCase() === u.toLowerCase()); // usernames ignore capitals
   if (staff) {
     const h = await pbkdf2(password, staff.salt, staff.iterations);
     if (safeEqual(h, staff.hash)) return { username: staff.username, name: staff.name };
