@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OnBehalfNote from "@/components/OnBehalfNote";
 import { redirect } from "next/navigation";
 import { mergedInto, mergeGroupOf, mergedName } from "@/lib/merged-orders";
 import {
@@ -363,6 +364,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
                 ))}
                 {!b.email && !group?.studentEmail && <span style={{ color: C.slate }}>—</span>}
               </div>
+              <OnBehalfNote className="mt-1" />
             </div>
           </Card>
 
