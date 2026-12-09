@@ -37,7 +37,9 @@ function mapCharge(c: any): StripeCharge {
     paid: !!c.paid,
     refunded: !!c.refunded,
     created: new Date((c.created ?? 0) * 1000).toISOString(),
-    card: card ? `${(card.brand || "card").replace(/^\w/, (m: string) => m.toUpperCase())} ···${card.last4}` : (c.payment_method_details?.type || "—"),
+    card: card ? `${(card.brand || "card").replace(/^\w/, (m: string) => m.toUpperCase())} ···${card.last4}`
+      : c.payment_method_details?.type === "link" ? "Stripe Link"
+      : (c.payment_method_details?.type || "—"),
     receiptUrl: c.receipt_url ?? null,
     description: c.description ?? null,
   };

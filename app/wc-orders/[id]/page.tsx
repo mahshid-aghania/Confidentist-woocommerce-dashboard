@@ -17,7 +17,7 @@ import { correctionFor } from "@/lib/order-corrections";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
 import SendLinkDialog from "./SendLinkDialog";
 import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
-import { buildGlance } from "@/lib/payments-glance";
+import { buildGlance, singlePayment } from "@/lib/payments-glance";
 
 export const dynamic = "force-dynamic";
 
@@ -244,7 +244,9 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
 
   // Financials — prefer installment data, fall back to the WooCommerce order total.
   const orderTotal = corr?.total ?? (awcdp ? awcdp.total : (plan?.totalAmount || row.total));
-  const paid = hasPlan ? insts.reduce((s, i) => s + amountPaidOf(i), 0) : 0;
+  // An order without a plan is one payment: paid in full once WooCommerce has it as paid.
+  const paidInOne = !!o.date_paid || o.status === "completed" || o.status === "processing";
+  const paid = hasPlan ? insts.reduce((s, i) => s + amountPaidOf(i), 0) : paidInOne ? orderTotal : 0;
   const remaining = Math.max(0, orderTotal - paid);
   const paidCount = insts.filter((i) => i.status === "paid").length;
   const activeInsts = insts.filter((i) => i.status !== "cancelled" && i.status !== "refunded");
@@ -257,7 +259,18 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   // Live Stripe reconciliation.
   const stripeCollected = stripeCharges.filter((c) => c.paid && !c.refunded).reduce((s, c) => s + c.amount, 0);
   const reconciled = Math.abs(stripeCollected - paid) < 1;
-  const glance = hasPlan ? buildGlance(insts, stripeCharges, today) : [];
+  // Every order gets the table: an order paid in one go is a single "Full payment" line.
+  const glance = buildGlance(
+    hasPlan ? insts : [singlePayment({
+      total: corr?.total ?? row.total,
+      status: o.status,
+      createdAt: o.date_created_gmt ? `${o.date_created_gmt}Z` : o.date_created || null,
+      paidAt: o.date_paid_gmt ? `${o.date_paid_gmt}Z` : o.date_paid || null,
+    })],
+    stripeCharges, today,
+  );
+  const gPaid = glance.filter((g) => g.status === "Paid");
+  const gLeft = glance.filter((g) => g.status === "Due" || g.status === "Upcoming" || g.status === "Failed").reduce((a, g) => a + g.amount, 0);
 
   const courseName = o.line_items?.[0]?.name || plan?.customerName || "—";
   const group = mergeGroupOf(row.number);
@@ -412,15 +425,15 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         <OrderNotes notes={notes} />
 
         {/* ── Payments at a glance: one line per payment, matched to Stripe ── */}
-        {hasPlan && (
+        {glance.length > 0 && (
           <Card
             title="Payments at a glance"
             icon={Wallet}
-            right={<span className="font-medium" style={{ color: C.slate, fontSize: 13 }}>{paidCount} of {insts.length} paid · {fmt(remaining)} left</span>}
+            right={<span className="font-medium" style={{ color: C.slate, fontSize: 13 }}>{gPaid.length} of {glance.length} paid · {fmt(gLeft)} left</span>}
           >
             <PaymentsGlanceTable rows={glance} />
             <p className="px-5 py-3" style={{ color: C.slate, fontSize: 12.5, borderTop: `1px solid ${C.line}` }}>
-              Paid {fmt(paid)} of {fmt(orderTotal)} · {fmt(remaining)} left. Paid times come from the matching Stripe charge; “declined attempts” are failed Stripe charges for the same amount in the 2 days before it.
+              Paid {fmt(gPaid.reduce((a, g) => a + g.amount, 0))} of {fmt(glance.reduce((a, g) => a + (g.status === "Cancelled" ? 0 : g.amount), 0))} · {fmt(gLeft)} left. Paid times come from the matching Stripe charge; “declined attempts” are failed Stripe charges for the same amount in the 2 days before it.
             </p>
           </Card>
         )}
