@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
 import type { GlanceRow } from "@/lib/payments-glance";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatMoney, type OrderRow } from "@/lib/wc-orders";
 import type { InstallmentSummary } from "@/lib/db";
 
@@ -63,7 +63,6 @@ const Svg = ({ children, size = 16 }: { children: React.ReactNode; size?: number
 );
 const EyeIcon = () => <Svg size={17}><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" /><circle cx="12" cy="12" r="3" /></Svg>;
 const SearchIcon = () => <Svg size={15}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></Svg>;
-const DownloadIcon = () => <Svg size={15}><path d="M12 3v12M7 10l5 5 5-5M5 21h14" /></Svg>;
 const CalendarIcon = () => <Svg size={15}><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></Svg>;
 const ChevL = () => <Svg size={15}><path d="m15 18-6-6 6-6" /></Svg>;
 const ChevR = () => <Svg size={15}><path d="m9 18 6-6-6-6" /></Svg>;
@@ -149,16 +148,6 @@ export default function WcOrdersClient(props: Props) {
     go({ page: target });
   };
 
-  const exportHref = useMemo(() => {
-    const p = new URLSearchParams();
-    if (month) p.set("month", month);
-    if (customer) p.set("customer", customer);
-    p.set("orderby", orderby);
-    p.set("order", order);
-    const qs = p.toString();
-    return `/api/wc-orders/export${qs ? `?${qs}` : ""}`;
-  }, [month, customer, orderby, order]);
-
   const SortableTh = ({ col, label, align, className }: { col: keyof typeof SORT_KEY; label: string; align?: "right" | "center"; className?: string }) => {
     const key = SORT_KEY[col];
     const active = orderby === key;
@@ -232,7 +221,6 @@ export default function WcOrdersClient(props: Props) {
           </select>
           <button className="wcx-btn wcx-btn-primary" onClick={applyFilters}>Filter</button>
         </div>
-        <a className="wcx-btn wcx-btn-outline" href={exportHref}><DownloadIcon /> Export to CSV</a>
       </div>
 
       {bulkNote && (
