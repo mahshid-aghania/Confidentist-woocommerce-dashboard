@@ -5,7 +5,11 @@ import {
   CreditCard, MapPin, Receipt, User, Phone, Mail,
 } from "lucide-react";
 import { type Transaction, type Order } from "@/lib/data";
-import { getOrderById, getNotesByOrderNumbers } from "@/lib/db";
+import { getOrderById, getNotesByOrderNumbers, getInstallmentDetailByOrderNumber } from "@/lib/db";
+import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
+import { buildGlance, fromInstallmentRows, torontoToday } from "@/lib/payments-glance";
+import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
+import { Wallet } from "lucide-react";
 import OrderNotes from "@/components/OrderNotes";
 import { couponText } from "@/lib/order-tax";
 
@@ -61,6 +65,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   const orderNo = order.orderId.replace(/^#/, "");
   const notes = (await getNotesByOrderNumbers([orderNo]).catch(() => ({} as Awaited<ReturnType<typeof getNotesByOrderNumbers>>)))[orderNo] || [];
+
+  // Payments at a glance: the order's payments from the dashboard DB, matched to Stripe.
+  const detail = await getInstallmentDetailByOrderNumber(orderNo).catch(() => null);
+  const glanceInsts = detail ? fromInstallmentRows(detail.installments, orderNo) : [];
+  const glanceCharges: StripeCharge[] = glanceInsts.length && order.email
+    ? await chargesByEmail(order.email, detail?.dateCreated).catch(() => [] as StripeCharge[])
+    : [];
+  const glance = glanceInsts.length ? buildGlance(glanceInsts, glanceCharges, torontoToday()) : [];
+  const glancePaid = glance.filter((g) => g.status === "Paid");
+  const glanceLeft = glance.filter((g) => g.status !== "Paid" && g.status !== "Cancelled" && g.status !== "Refunded").reduce((a, g) => a + g.amount, 0);
 
   const plan = order.installmentPlan;
   const hasPending  = order.transactions.some(t => t.status === "pending");
@@ -332,6 +346,20 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       )}
 
       <OrderNotes notes={notes} />
+
+      {/* Payments at a glance */}
+      {glance.length > 0 && (
+        <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>
+          <div className="px-5 py-4 border-b flex items-center gap-2" style={{ borderColor: "#F1F5F9" }}>
+            <Wallet size={15} style={{ color: "#18181B" }} />
+            <h2 className="text-sm font-semibold text-slate-700">Payments at a glance</h2>
+            <span className="ml-auto text-xs font-medium text-slate-500">
+              {glancePaid.length} of {glance.length} paid · {fmt(glanceLeft)} left
+            </span>
+          </div>
+          <PaymentsGlanceTable rows={glance} />
+        </div>
+      )}
 
       {/* Transaction history */}
       <div className="bg-white rounded-2xl border overflow-hidden fade-up" style={{ borderColor: "#E6EAF2", boxShadow: "0 1px 2px rgba(9,9,11,0.04), 0 8px 24px -16px rgba(9,9,11,0.18)" }}>

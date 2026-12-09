@@ -1,6 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
+import type { GlanceRow } from "@/lib/payments-glance";
 import { useEffect, useMemo, useState } from "react";
 import { formatMoney, type OrderRow } from "@/lib/wc-orders";
 import type { InstallmentSummary } from "@/lib/db";
@@ -413,6 +415,14 @@ function PreviewModal({ id, onClose }: { id: number; onClose: () => void }) {
                   </tr>
                 </tbody>
               </table>
+              {data.glance?.length > 0 && (
+                <div style={{ marginTop: 14 }}>
+                  <div style={{ fontWeight: 600, marginBottom: 6 }}>
+                    Payments at a glance · {data.glance.filter((g: GlanceRow) => g.status === "Paid").length} of {data.glance.length} paid
+                  </div>
+                  <PaymentsGlanceTable rows={data.glance} compact />
+                </div>
+              )}
               <div style={{ marginTop: 14 }}>
                 <a className="wcx-btn" href={`/wc-orders/${id}`}>Open full order →</a>
               </div>
