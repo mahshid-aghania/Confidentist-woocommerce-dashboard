@@ -27,6 +27,13 @@ export const STAFF_USERS: StaffUser[] = [
     hash: "5db2a7739aa15cc89f5092854e7cfb7f95d55672d20df53eee1d761d5979fcb7",
     iterations: 210000,
   },
+  {
+    username: "ar.movasagh",
+    name: "Alireza",
+    salt: "31efbd8b9a84bbfce15d9f157bf9dff6",
+    hash: "e994e1fb3e63a7d9c0893e73c9268120bf67114b011b0ec62474c87b1fe36255",
+    iterations: 210000,
+  },
 ];
 
 export const SESSION_COOKIE = "cd_auth";
