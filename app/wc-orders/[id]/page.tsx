@@ -32,6 +32,7 @@ type UiInst = {
   status: string;
   paidAt: string | null;
   paymentLinkUrl: string | null;
+  chargeId?: string | null; // Stripe charge recorded for this payment (Supabase), when known
 };
 
 // ── Design tokens (WCAG 2.2 AA — validated contrast on white/pale backgrounds) ──
@@ -67,6 +68,75 @@ function fmtDate(d: string | null): string {
   if (!m) return d;
   const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   return `${MON[parseInt(m[2],10)-1]} ${parseInt(m[3],10)}, ${m[1]}`;
+}
+
+// "Aug 28, 14:06" in Toronto time, from an ISO timestamp.
+function fmtTorontoDateTime(iso: string): string {
+  const d = new Date(iso);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", month: "short", day: "numeric", year: "numeric" }).format(d);
+  const time = new Intl.DateTimeFormat("en-GB", { timeZone: "America/Toronto", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+  return `${date}, ${time}`;
+}
+function torontoDay(iso: string): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
+}
+function daysBetween(a: string, b: string): number {
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000);
+}
+function timingNote(due: string | null, paidDay: string | null): { text: string; tone: "ok" | "early" | "late" } | null {
+  if (!due || !paidDay) return null;
+  const d = daysBetween(due.slice(0, 10), paidDay);
+  if (d === 0) return { text: "On time", tone: "ok" };
+  if (d < 0) return { text: `Early (${-d} day${d === -1 ? "" : "s"})`, tone: "early" };
+  if (d >= 14) return { text: `${Math.round(d / 7)} weeks late`, tone: "late" };
+  return { text: `${d} day${d === 1 ? "" : "s"} late`, tone: "late" };
+}
+
+type GlanceRow = {
+  inst: UiInst;
+  label: string;
+  charge: StripeCharge | null;
+  declines: number;
+  paidText: string | null;
+  timing: ReturnType<typeof timingNote>;
+};
+
+// Pairs every paid installment with the Stripe charge that paid it: the charge recorded on
+// the installment first, else the unused successful charge of the same amount closest to the
+// recorded payment date. Declined attempts are failed charges of the same amount in the
+// two days before it.
+function buildGlance(insts: UiInst[], charges: StripeCharge[], total: number): GlanceRow[] {
+  const ok = charges.filter((c) => c.paid && c.status === "succeeded");
+  const used = new Set<string>();
+  const matched = new Map<number, StripeCharge>();
+  for (const i of insts) {
+    if (i.status !== "paid" || !i.chargeId) continue;
+    const c = ok.find((x) => x.id === i.chargeId);
+    if (c && !used.has(c.id)) { matched.set(i.sequence, c); used.add(c.id); }
+  }
+  for (const i of insts) {
+    if (i.status !== "paid" || matched.has(i.sequence)) continue;
+    const ref = Date.parse(i.paidAt ? (i.paidAt.length > 10 ? i.paidAt : `${i.paidAt}T12:00:00Z`) : `${i.dueDate || ""}T12:00:00Z`);
+    const cands = ok.filter((c) => !used.has(c.id) && Math.abs(c.amount - i.amount) < 0.02);
+    if (!cands.length) continue;
+    const best = Number.isFinite(ref)
+      ? cands.reduce((a, b) => (Math.abs(Date.parse(b.created) - ref) < Math.abs(Date.parse(a.created) - ref) ? b : a))
+      : cands[0];
+    matched.set(i.sequence, best); used.add(best.id);
+  }
+  return insts.map((inst) => {
+    const charge = matched.get(inst.sequence) || null;
+    const declines = charge
+      ? charges.filter((c) => c.status === "failed" && Math.abs(c.amount - charge.amount) < 0.02
+          && Date.parse(c.created) < Date.parse(charge.created)
+          && Date.parse(charge.created) - Date.parse(c.created) < 2 * 86400000).length
+      : 0;
+    const paidIso = charge?.created || (inst.status === "paid" ? inst.paidAt : null);
+    const paidText = charge ? fmtTorontoDateTime(charge.created) : inst.status === "paid" && inst.paidAt ? fmtDate(inst.paidAt) : null;
+    const paidDay = charge ? torontoDay(charge.created) : paidIso ? (paidIso.length > 10 ? torontoDay(paidIso) : paidIso) : null;
+    const label = inst.kind === "deposit" ? "Deposit" : `Installment ${inst.sequence}`;
+    return { inst, label: inst.sequence === total && inst.kind !== "deposit" ? `${label} (final)` : label, charge, declines, paidText, timing: inst.status === "paid" ? timingNote(inst.dueDate, paidDay) : null };
+  });
 }
 
 // ── Installment financial state (distinct from a single payment attempt) ──
@@ -194,7 +264,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   const [plan, awcdp, stripeCharges, notesMap] = await Promise.all([
     getInstallmentDetailByOrderNumber(row.number).catch(() => null),
     getAwcdpPlan(o).catch(() => null),
-    (b.email ? chargesByEmail(b.email) : Promise.resolve([])).catch(() => [] as StripeCharge[]),
+    (b.email ? chargesByEmail(b.email, o.date_created_gmt ? `${o.date_created_gmt}Z` : o.date_created) : Promise.resolve([])).catch(() => [] as StripeCharge[]),
     getNotesByOrderNumbers([row.number]).catch(() => ({} as Awaited<ReturnType<typeof getNotesByOrderNumbers>>)),
   ]);
   const notes = notesMap[row.number] || [];
@@ -215,11 +285,12 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           status: dbPaid ? "paid" : i.status,
           paidAt: dbPaid ? db!.paidAt : i.paidAt,
           paymentLinkUrl: db?.paymentLinkUrl ?? null,
+          chargeId: db?.chargeId ?? null,
         };
       })
     : (plan?.installments ?? []).map((i: InstallmentRow) => ({
         sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
-        amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl,
+        amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl, chargeId: i.chargeId ?? null,
       }));
   if (corr?.payments) {
     // Staff-verified amounts (lib/order-corrections) win over WooCommerce's plan.
@@ -253,6 +324,7 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
   // Live Stripe reconciliation.
   const stripeCollected = stripeCharges.filter((c) => c.paid && !c.refunded).reduce((s, c) => s + c.amount, 0);
   const reconciled = Math.abs(stripeCollected - paid) < 1;
+  const glance = hasPlan ? buildGlance(insts, stripeCharges, insts.length) : [];
 
   const courseName = o.line_items?.[0]?.name || plan?.customerName || "—";
   const group = mergeGroupOf(row.number);
@@ -405,6 +477,61 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
         )}
 
         <OrderNotes notes={notes} />
+
+        {/* ── Payments at a glance: one line per payment, matched to Stripe ── */}
+        {hasPlan && (
+          <Card
+            title="Payments at a glance"
+            icon={Wallet}
+            right={<span className="font-medium" style={{ color: C.slate, fontSize: 13 }}>{paidCount} of {insts.length} paid · {fmt(remaining)} left</span>}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full" style={{ borderCollapse: "collapse", fontSize: 14 }}>
+                <thead>
+                  <tr style={{ background: "#F9FAFB" }}>
+                    <th className="text-left font-semibold px-5 py-3" style={{ color: C.slate }}>Payment</th>
+                    <th className="text-left font-semibold px-3 py-3" style={{ color: C.slate }}>Due</th>
+                    <th className="text-left font-semibold px-3 py-3" style={{ color: C.slate }}>Paid (Toronto time)</th>
+                    <th className="text-right font-semibold px-3 py-3" style={{ color: C.slate }}>Amount</th>
+                    <th className="text-left font-semibold px-5 py-3" style={{ color: C.slate }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {glance.map((g) => {
+                    const ds = deriveStatus(g.inst, today);
+                    const tone = g.timing?.tone === "late" ? "#B42318" : g.timing?.tone === "early" ? "#067647" : C.slate;
+                    return (
+                      <tr key={g.inst.sequence} style={{ borderTop: `1px solid ${C.line}` }}>
+                        <td className="px-5 py-3.5 font-medium" style={{ color: C.ink }}>{g.label}</td>
+                        <td className="px-3 py-3.5" style={{ color: C.slate }}>{fmtDate(g.inst.dueDate)}</td>
+                        <td className="px-3 py-3.5" style={{ color: C.ink }}>
+                          {g.paidText ? (
+                            <>
+                              <span>{g.paidText}</span>
+                              {(g.timing || g.declines > 0) && (
+                                <span className="block" style={{ fontSize: 12.5, color: tone }}>
+                                  {[g.timing?.text, g.declines > 0 ? `after ${g.declines} declined attempt${g.declines === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ")}
+                                </span>
+                              )}
+                              {g.charge && <span className="block" style={{ fontSize: 12, color: C.slate }}>{g.charge.card}</span>}
+                            </>
+                          ) : (
+                            <span style={{ color: C.slate }}>—</span>
+                          )}
+                        </td>
+                        <td className="text-right px-3 py-3.5 font-medium" style={{ color: C.ink }}>{fmt(g.inst.amount)}</td>
+                        <td className="px-5 py-3.5"><StatusChip status={ds} /></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p className="px-5 py-3" style={{ color: C.slate, fontSize: 12.5, borderTop: `1px solid ${C.line}` }}>
+              Paid {fmt(paid)} of {fmt(orderTotal)} · {fmt(remaining)} left. Paid times come from the matching Stripe charge; “declined attempts” are failed Stripe charges for the same amount in the 2 days before it.
+            </p>
+          </Card>
+        )}
 
         {/* ── Installment schedule ── */}
         {hasPlan && (

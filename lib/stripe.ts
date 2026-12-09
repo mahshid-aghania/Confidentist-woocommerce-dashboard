@@ -43,21 +43,31 @@ function mapCharge(c: any): StripeCharge {
   };
 }
 
-// All Stripe charges tied to a person's email (billing or receipt email).
-export async function chargesByEmail(email: string): Promise<StripeCharge[]> {
+// All Stripe charges tied to a person's email (billing or receipt email), made on or after
+// `sinceIso` (the order date; a week earlier is scanned to be safe).
+// Stripe's charge search can't filter on email (billing_details.email isn't a search field,
+// so that query always failed and only the store's last 100 charges were ever looked at,
+// which hid older payments). So the charges are listed from the order date and filtered here.
+export async function chargesByEmail(email: string, sinceIso?: string | null): Promise<StripeCharge[]> {
   if (!SK || !email) return [];
-  // Prefer the Search API (exact email match, all-time).
-  const r = await stripe("/charges/search", { query: `billing_details.email:"${email}"`, limit: 100 });
-  let data: any[] | null = r?.error ? null : r?.data;
-  if (data == null) {
-    // Fallback: scan recent charges and filter client-side.
-    const r2 = await stripe("/charges", { limit: 100 });
-    data = (r2?.data || []).filter((c: any) => {
-      const e = (c.billing_details?.email || c.receipt_email || "").toLowerCase();
-      return e === email.toLowerCase();
-    });
+  const want = email.trim().toLowerCase();
+  const since = sinceIso ? Date.parse(sinceIso) : NaN;
+  const gte = Math.floor(((Number.isFinite(since) ? since : Date.now() - 400 * 86400000) - 7 * 86400000) / 1000);
+  const out: any[] = [];
+  let after: string | null = null;
+  for (let page = 0; page < 40; page++) {
+    const params: Record<string, string | number> = { limit: 100, "created[gte]": gte };
+    if (after) params.starting_after = after;
+    const r = await stripe("/charges", params);
+    const data: any[] = r?.data || [];
+    for (const c of data) {
+      const e = (c.billing_details?.email || c.receipt_email || c.metadata?.customer_email || "").toLowerCase();
+      if (e === want) out.push(c);
+    }
+    if (!r?.has_more || !data.length) break;
+    after = data[data.length - 1].id;
   }
-  return (data || []).map(mapCharge).sort((a, b) => a.created.localeCompare(b.created));
+  return out.map(mapCharge).sort((a, b) => a.created.localeCompare(b.created));
 }
 
 // Whether a given payment link has a completed (paid) checkout session.
