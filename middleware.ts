@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authConfigured, readSession, legacyAdminToken, SESSION_COOKIE, LEGACY_COOKIE } from "@/lib/auth";
 
-// Gate the whole dashboard behind HTTP Basic Auth.
-// Credentials come from env: DASHBOARD_USER / DASHBOARD_PASS.
+// Gate the whole dashboard behind the sign-in page (/login, lib/auth.ts).
 // Server-to-server endpoints are excluded here because they do their own auth:
 //   /api/sync          → SYNC_SECRET header (cron / server-to-server)
 //   /api/stripe-webhook → Stripe signature (STRIPE_WEBHOOK_SECRET)
@@ -11,73 +11,57 @@ export const config = {
 };
 
 const PUBLIC_API = ["/api/sync", "/api/stripe-webhook", "/api/wc-webhook"];
-
-// After a successful Basic-auth login we also set this cookie (a hash of the credentials,
-// never the password itself). Background requests such as the header search send cookies
-// in every browser, while some browsers (e.g. Safari) do not resend Basic credentials to
-// other paths like /api/search — so the cookie keeps the session working everywhere.
-const COOKIE = "cd_session";
-async function sessionToken(user: string, pass: string): Promise<string> {
-  const data = new TextEncoder().encode(`confidentist-dashboard:${user}:${pass}`);
-  const hash = await crypto.subtle.digest("SHA-256", data);
-  return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
+const PUBLIC_PAGES = ["/login", "/api/auth/login"];
 
 export async function middleware(req: NextRequest) {
-  if (PUBLIC_API.some((p) => req.nextUrl.pathname.startsWith(p))) {
-    return NextResponse.next();
+  const path = req.nextUrl.pathname;
+  if (PUBLIC_API.some((p) => path.startsWith(p))) return NextResponse.next();
+
+  if (!authConfigured()) {
+    // Fail closed in production so the dashboard is never publicly open before the
+    // login env vars are configured.
+    return new NextResponse(
+      "Dashboard authentication is not configured (set DASHBOARD_USER / DASHBOARD_PASS).",
+      { status: 503 },
+    );
   }
 
-  const user = process.env.DASHBOARD_USER;
-  const pass = process.env.DASHBOARD_PASS;
-  if (!user || !pass) {
-    // Fail closed in production so the dashboard is never publicly open before
-    // the login env vars are configured. In local dev, allow through.
-    if (process.env.NODE_ENV === "production") {
-      return new NextResponse(
-        "Dashboard authentication is not configured (set DASHBOARD_USER / DASHBOARD_PASS).",
-        { status: 503 },
-      );
+  if (PUBLIC_PAGES.some((p) => path === p)) {
+    // Already signed in: skip the sign-in page.
+    if (path === "/login" && (await readSession(req.cookies.get(SESSION_COOKIE)?.value))) {
+      return NextResponse.redirect(new URL(safeNext(req.nextUrl.searchParams.get("next")), req.url));
     }
     return NextResponse.next();
   }
 
-  const token = await sessionToken(user, pass);
-  if (req.cookies.get(COOKIE)?.value === token) return NextResponse.next();
+  if (await readSession(req.cookies.get(SESSION_COOKIE)?.value)) return NextResponse.next();
 
+  // Sessions from before the sign-in page (admin) keep working.
+  const legacy = req.cookies.get(LEGACY_COOKIE)?.value;
+  if (legacy && legacy === (await legacyAdminToken())) return NextResponse.next();
+
+  // Scripts may still send the admin credentials as HTTP Basic auth.
   const header = req.headers.get("authorization") || "";
   const [scheme, encoded] = header.split(" ");
-  if (scheme === "Basic" && encoded) {
+  if (scheme === "Basic" && encoded && process.env.DASHBOARD_USER && process.env.DASHBOARD_PASS) {
     let decoded = "";
-    try {
-      decoded = atob(encoded);
-    } catch {
-      decoded = "";
-    }
-    const idx = decoded.indexOf(":");
-    const u = decoded.slice(0, idx);
-    const p = decoded.slice(idx + 1);
-    if (u === user && p === pass) {
-      const res = NextResponse.next();
-      res.cookies.set(COOKIE, token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-      });
-      return res;
+    try { decoded = atob(encoded); } catch { decoded = ""; }
+    const i = decoded.indexOf(":");
+    if (i > 0 && decoded.slice(0, i) === process.env.DASHBOARD_USER && decoded.slice(i + 1) === process.env.DASHBOARD_PASS) {
+      return NextResponse.next();
     }
   }
 
-  // Background requests (fetch) get a plain 401 without a password prompt; the page shows
-  // "reload to sign in" instead of a browser dialog popping up mid-typing.
-  if (req.nextUrl.pathname.startsWith("/api/") && req.headers.get("x-dashboard-fetch") === "1") {
+  if (path.startsWith("/api/")) {
     return NextResponse.json({ error: "signed-out" }, { status: 401 });
   }
+  const login = new URL("/login", req.url);
+  const next = path + req.nextUrl.search;
+  if (next && next !== "/") login.searchParams.set("next", next);
+  return NextResponse.redirect(login);
+}
 
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="ConfiDentist Dashboard", charset="UTF-8"' },
-  });
+/** Only same-site paths are allowed as the post-login destination. */
+function safeNext(n: string | null): string {
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : "/";
 }

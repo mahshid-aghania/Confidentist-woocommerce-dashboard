@@ -17,6 +17,8 @@ export default function ConditionalChrome({
   children: ReactNode;
 }) {
   const pathname = usePathname() || "";
+  // The sign-in page is full screen, without the dashboard chrome.
+  if (pathname === "/login") return <>{children}</>;
   const fullBleed = pathname.startsWith("/wc-orders");
 
   return (
