@@ -20,6 +20,13 @@ export const STAFF_USERS: StaffUser[] = [
     hash: "bfc446e1d634e214bdc3a5e9d3a22547f93a3650aa3cd0c0a185e623ecbff31d",
     iterations: 210000,
   },
+  {
+    username: "shirint",
+    name: "Shirin",
+    salt: "925f9c49653326d535403aa8afdc7ade",
+    hash: "5db2a7739aa15cc89f5092854e7cfb7f95d55672d20df53eee1d761d5979fcb7",
+    iterations: 210000,
+  },
 ];
 
 export const SESSION_COOKIE = "cd_auth";
