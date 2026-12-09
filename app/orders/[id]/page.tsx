@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import OnBehalfNote from "@/components/OnBehalfNote";
 import Link from "next/link";
 import {
   ArrowLeft, CheckCircle2, XCircle, Clock, AlertTriangle,
@@ -332,6 +333,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </a>
             </div>
           </div>
+          <OnBehalfNote />
           <hr style={{ borderColor: "#F2F0EC" }} />
           <AddressCard title="Billing Address" address={order.billingAddress} />
           {order.shippingAddress && (
