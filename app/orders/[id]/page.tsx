@@ -333,7 +333,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </a>
             </div>
           </div>
-          <OnBehalfNote />
+          <OnBehalfNote participant={order.registeredFor} />
           <hr style={{ borderColor: "#F2F0EC" }} />
           <AddressCard title="Billing Address" address={order.billingAddress} />
           {order.shippingAddress && (
