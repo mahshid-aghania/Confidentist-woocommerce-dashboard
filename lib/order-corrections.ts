@@ -52,6 +52,17 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     },
     note: "Verified against Stripe (Dec 8, 2026): deposit $1,471.50 + installment $977.55 = $2,449.05, paid in full.",
   },
+  // Books picked up at the office, so the $75 shipping is credited against the final payment.
+  "58552": {
+    total: 4999.50,
+    payments: {
+      1: { amount: 1575.20, tax: 0, paidAt: "2026-08-28" },
+      2: { amount: 874.83, tax: 0, paidAt: "2026-09-29" },
+      3: { amount: 874.83, tax: 0, paidAt: "2026-12-09" },
+      4: { amount: 874.83, tax: 0, paidAt: "2026-11-12" },
+    },
+    note: "Shipping credit (Dec 9, 2026): books picked up at the office, so $75 is taken off the final payment ($874.81 → $799.81, still to be paid). Order total $4,999.50; payments 1–4 verified against Stripe.",
+  },
 };
 
 export const correctionFor = (orderNumber: string | number): OrderCorrection | null =>
