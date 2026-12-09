@@ -220,6 +220,12 @@ function mapOrder(o: Row): Order {
       addressFromRow((o.order_addresses || []).find((a: Row) => a.type === "shipping"), name, cust.phone || "")
       ?? (o.raw?.shipping_address ? parseAddress(o.raw.shipping_address, name, cust.phone || "") : undefined),
     transactions,
+    registeredFor: (() => {
+      const md = o.raw?.session?.metadata || {};
+      return md.registered_for_name && md.registered_for_email
+        ? { name: String(md.registered_for_name), email: String(md.registered_for_email), phone: String(md.registered_for_phone || "") }
+        : null;
+    })(),
     correctionNote: corr?.note,
     // Website plan orders store only the first payment's tax on the order: the plan's
     // total tax is the tax inside all of its (non-cancelled) payments.

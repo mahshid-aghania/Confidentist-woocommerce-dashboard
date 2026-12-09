@@ -59,6 +59,8 @@ export type InstallmentPlan = {
 };
 
 export type Order = {
+  // Course page "I'm registering for another person" (Stripe metadata registered_for_*).
+  registeredFor?: { name: string; email: string; phone: string } | null;
   id: string;
   orderId: string;
   student: string;
