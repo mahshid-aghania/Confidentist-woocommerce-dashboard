@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Store,
   Settings, GraduationCap, LogOut, Wallet, Zap,
@@ -15,6 +16,17 @@ const nav = [
 
 export default function Sidebar({ overdueCount = 0 }: { overdueCount?: number }) {
   const path = usePathname();
+  // Who is signed in (display cookie set by /api/auth/login).
+  const [who, setWho] = useState("Admin");
+  useEffect(() => {
+    const m = document.cookie.match(/(?:^|; )cd_user=([^;]*)/);
+    if (m) { try { setWho(decodeURIComponent(decodeURIComponent(m[1])) || "Admin"); } catch {} }
+  }, []);
+  const initials = who.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase() || "AD";
+  async function signOut() {
+    try { await fetch("/api/auth/logout", { method: "POST" }); } catch {}
+    window.location.assign("/login");
+  }
 
   return (
     <aside
@@ -85,14 +97,15 @@ export default function Sidebar({ overdueCount = 0 }: { overdueCount?: number })
             className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 ring-2"
             style={{ background: "#27272A", ["--tw-ring-color" as string]: "rgba(255,255,255,0.12)" }}
           >
-            AD
+            {initials}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-white text-xs font-medium truncate">Admin</p>
-            <p className="text-xs truncate" style={{ color: "#A1A1AA" }}>admin@confidentist.ca</p>
+            <p className="text-white text-xs font-medium truncate">{who}</p>
+            <p className="text-xs truncate" style={{ color: "#A1A1AA" }}>Signed in</p>
           </div>
         </div>
         <button
+          onClick={signOut}
           className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm w-full transition-colors hover:bg-white/5 hover:text-white"
           style={{ color: "#A1A1AA" }}
         >
