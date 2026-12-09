@@ -7,7 +7,7 @@ import {
 import { type Transaction, type Order } from "@/lib/data";
 import { getOrderById, getNotesByOrderNumbers, getInstallmentDetailByOrderNumber } from "@/lib/db";
 import { chargesByEmail, type StripeCharge } from "@/lib/stripe";
-import { buildGlance, fromInstallmentRows, torontoToday } from "@/lib/payments-glance";
+import { buildGlance, fromInstallmentRows, singlePayment, torontoToday } from "@/lib/payments-glance";
 import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
 import { Wallet } from "lucide-react";
 import OrderNotes from "@/components/OrderNotes";
@@ -68,7 +68,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   // Payments at a glance: the order's payments from the dashboard DB, matched to Stripe.
   const detail = await getInstallmentDetailByOrderNumber(orderNo).catch(() => null);
-  const glanceInsts = detail ? fromInstallmentRows(detail.installments, orderNo) : [];
+  const planInsts = detail ? fromInstallmentRows(detail.installments, orderNo) : [];
+  // Every order gets the table: an order paid in one go is a single "Full payment" line.
+  const glanceInsts = planInsts.length ? planInsts : [singlePayment({
+    total: order.amount,
+    status: order.status,
+    createdAt: detail?.dateCreated ?? null,
+    paidAt: order.paidAmount >= order.amount - 0.01 && order.amount > 0 ? (detail?.dateCreated ?? null) : null,
+  })];
   const glanceCharges: StripeCharge[] = glanceInsts.length && order.email
     ? await chargesByEmail(order.email, detail?.dateCreated).catch(() => [] as StripeCharge[])
     : [];

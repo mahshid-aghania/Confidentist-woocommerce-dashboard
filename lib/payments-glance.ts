@@ -13,6 +13,7 @@ export type GlanceInst = {
   status: string;          // paid | pending | failed | cancelled | refunded
   paidAt: string | null;
   chargeId?: string | null;
+  paymentLinkUrl?: string | null; // Stripe payment link for this payment, when one exists
 };
 
 export type GlanceRow = {
@@ -25,6 +26,8 @@ export type GlanceRow = {
   note: string | null;      // "6 weeks late · after 2 declined attempts"
   tone: "ok" | "early" | "late" | null;
   card: string | null;      // "Mastercard ···4286"
+  linkUrl: string | null;   // payment link to send, for an unpaid payment
+  receiptUrl: string | null; // Stripe receipt, for a paid payment
 };
 
 const TZ = "America/Toronto";
@@ -68,6 +71,7 @@ export function fromInstallmentRows(rows: InstallmentRow[], orderNumber?: string
       status: c ? "paid" : i.status,
       paidAt: c?.paidAt || i.paidAt,
       chargeId: i.chargeId ?? null,
+      paymentLinkUrl: i.paymentLinkUrl ?? null,
     };
   });
 }
@@ -107,21 +111,41 @@ export function buildGlance(insts: GlanceInst[], charges: StripeCharge[], today:
     const paid = i.status === "paid";
     const paidText = charge ? fmtTorontoDateTime(charge.created) : paid && i.paidAt ? fmtDay(i.paidAt.length > 10 ? torontoDay(i.paidAt) : i.paidAt) : null;
     const paidDay = charge ? torontoDay(charge.created) : paid && i.paidAt ? (i.paidAt.length > 10 ? torontoDay(i.paidAt) : i.paidAt) : null;
-    const t = paid ? timing(i.dueDate, paidDay) : null;
+    const full = i.kind === "full";
+    const t = paid && !full ? timing(i.dueDate, paidDay) : null;
     const note = [t?.text, declines ? `after ${declines} declined attempt${declines === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || null;
-    const base = i.kind === "deposit" ? "Deposit" : `Installment ${i.sequence}`;
+    const base = full ? "Full payment" : i.kind === "deposit" ? "Deposit" : `Installment ${i.sequence}`;
     const due = i.dueDate ? i.dueDate.slice(0, 10) : null;
     const status: GlanceRow["status"] =
       paid ? "Paid" : i.status === "failed" ? "Failed" : i.status === "cancelled" ? "Cancelled" : i.status === "refunded" ? "Refunded"
       : due && due <= today ? "Due" : "Upcoming";
     return {
       sequence: i.sequence,
-      label: i.sequence === total && i.kind !== "deposit" && total > 1 ? `${base} (final)` : base,
+      label: i.sequence === total && i.kind !== "deposit" && !full && total > 1 ? `${base} (final)` : base,
       due, amount: i.amount, status, paidText, note,
       tone: t?.tone ?? (declines ? "late" : null),
       card: charge?.card ?? null,
+      linkUrl: !paid && status !== "Cancelled" && status !== "Refunded" ? i.paymentLinkUrl ?? null : null,
+      receiptUrl: charge?.receiptUrl ?? null,
     };
   });
+}
+
+/**
+ * An order paid in one go (no installment plan) as a single "Full payment" line.
+ * `status` is the order's status: WooCommerce (processing, completed, on-hold, pending,
+ * failed, cancelled, refunded) or dashboard (completed, processing, pending, refunded).
+ */
+export function singlePayment(o: { total: number; status: string; createdAt: string | null; paidAt: string | null }): GlanceInst {
+  const st = (o.status || "").toLowerCase();
+  const status =
+    st === "refunded" ? "refunded"
+    : st === "cancelled" || st === "trash" ? "cancelled"
+    : st === "failed" ? "failed"
+    : o.paidAt || st === "completed" || st === "processing" ? "paid"
+    : "pending";
+  const created = o.createdAt ? (o.createdAt.length > 10 ? torontoDay(o.createdAt) : o.createdAt) : null;
+  return { sequence: 1, kind: "full", dueDate: created, amount: o.total, status, paidAt: o.paidAt || (status === "paid" ? o.createdAt : null) };
 }
 
 export function torontoToday(): string {

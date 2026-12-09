@@ -3,7 +3,7 @@ import { getOrder } from "@/lib/wc";
 import { mapOrder, formatMoney } from "@/lib/wc-orders";
 import { getInstallmentDetailByOrderNumber } from "@/lib/db";
 import { chargesByEmail } from "@/lib/stripe";
-import { buildGlance, fromInstallmentRows, torontoToday } from "@/lib/payments-glance";
+import { buildGlance, fromInstallmentRows, singlePayment, torontoToday } from "@/lib/payments-glance";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +24,13 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     }));
     // Payments at a glance (dashboard DB installments matched to Stripe).
     const detail = await getInstallmentDetailByOrderNumber(row.number).catch(() => null);
-    const insts = detail ? fromInstallmentRows(detail.installments, row.number) : [];
+    const planInsts = detail ? fromInstallmentRows(detail.installments, row.number) : [];
+    const insts = planInsts.length ? planInsts : [singlePayment({
+      total: row.total,
+      status: o.status,
+      createdAt: o.date_created_gmt ? `${o.date_created_gmt}Z` : o.date_created || null,
+      paidAt: o.date_paid_gmt ? `${o.date_paid_gmt}Z` : o.date_paid || null,
+    })];
     const email = o.billing?.email || "";
     const charges = insts.length && email
       ? await chargesByEmail(email, o.date_created_gmt ? `${o.date_created_gmt}Z` : o.date_created).catch(() => [])

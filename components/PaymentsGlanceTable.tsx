@@ -2,6 +2,7 @@
 // inside the client-side order preview popup alike.
 import type { GlanceRow } from "@/lib/payments-glance";
 import { fmtDay } from "@/lib/payments-glance";
+import CopyLinkButton from "./CopyLinkButton";
 
 const INK = "#18181B";
 const SLATE = "#475467";
@@ -27,7 +28,7 @@ export default function PaymentsGlanceTable({ rows, compact = false }: { rows: G
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: fs }}>
         <thead>
           <tr style={{ background: "#F9FAFB" }}>
-            {["Payment", "Due", "Paid (Toronto time)", "Amount", "Status"].map((h) => (
+            {["Payment", rows.some((r) => r.label === "Full payment") && rows.length === 1 ? "Ordered" : "Due", "Paid (Toronto time)", "Amount", "Status", "Link"].map((h) => (
               <th key={h} style={{ textAlign: h === "Amount" ? "right" : "left", fontWeight: 600, color: SLATE, padding: `${compact ? 6 : 12}px ${px}`, whiteSpace: "nowrap" }}>{h}</th>
             ))}
           </tr>
@@ -54,6 +55,23 @@ export default function PaymentsGlanceTable({ rows, compact = false }: { rows: G
                 <td style={{ padding: `${py} ${px}`, color: INK, fontWeight: 500, textAlign: "right", whiteSpace: "nowrap" }}>{money(r.amount)}</td>
                 <td style={{ padding: `${py} ${px}` }}>
                   <span style={{ background: chip.bg, color: chip.color, padding: "3px 9px", borderRadius: 999, fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap" }}>{r.status}</span>
+                </td>
+                <td style={{ padding: `${py} ${px}`, whiteSpace: "nowrap" }}>
+                  {r.linkUrl ? (
+                    <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+                      <a href={r.linkUrl} target="_blank" rel="noreferrer" title={r.linkUrl}
+                        style={{ background: "#18181B", color: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 12.5, fontWeight: 600, textDecoration: "none" }}>
+                        Payment link ↗
+                      </a>
+                      <CopyLinkButton url={r.linkUrl} />
+                    </span>
+                  ) : r.receiptUrl ? (
+                    <a href={r.receiptUrl} target="_blank" rel="noreferrer" style={{ color: INK, fontSize: 12.5, fontWeight: 600, textDecoration: "underline" }}>
+                      Receipt ↗
+                    </a>
+                  ) : (
+                    <span style={{ color: SLATE }}>—</span>
+                  )}
                 </td>
               </tr>
             );
