@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getOrder } from "@/lib/wc";
 import { mapOrder, formatMoney } from "@/lib/wc-orders";
+import { getInstallmentDetailByOrderNumber } from "@/lib/db";
+import { chargesByEmail } from "@/lib/stripe";
+import { buildGlance, fromInstallmentRows, torontoToday } from "@/lib/payments-glance";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +22,16 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       quantity: li.quantity,
       total: formatMoney(parseFloat(li.total || "0")),
     }));
+    // Payments at a glance (dashboard DB installments matched to Stripe).
+    const detail = await getInstallmentDetailByOrderNumber(row.number).catch(() => null);
+    const insts = detail ? fromInstallmentRows(detail.installments, row.number) : [];
+    const email = o.billing?.email || "";
+    const charges = insts.length && email
+      ? await chargesByEmail(email, o.date_created_gmt ? `${o.date_created_gmt}Z` : o.date_created).catch(() => [])
+      : [];
+    const glance = insts.length ? buildGlance(insts, charges, torontoToday()) : [];
     return NextResponse.json({
+      glance,
       number: row.number,
       statusLabel: row.statusLabel,
       dateLabel: row.dateLabel,
