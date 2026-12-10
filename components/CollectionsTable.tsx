@@ -6,6 +6,7 @@ import {
   Phone, Mail, Search, CreditCard, Link2, ArrowUpDown, ChevronDown, Check, Clock,
 } from "lucide-react";
 import type { Receivable } from "@/lib/db";
+import LateNotes from "@/components/LateNotes";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -143,11 +144,6 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                           </span>
                         )}
                       </div>
-                      {p.note && (
-                        <p className="mt-1 text-xs font-medium px-2 py-1 rounded-md max-w-md line-clamp-2" title={p.note} style={{ background: "#FBF4E6", color: "#6B4E1E" }}>
-                          📝 {p.note}
-                        </p>
-                      )}
                       <p className="text-xs text-slate-500 mt-0.5 truncate">
                         {p.course} · Order{p.orders.length > 1 ? "s" : ""} {p.orders.map((o) => `#${o}`).join(", ")}
                       </p>
@@ -203,6 +199,9 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                     </span>
                   </div>
                 </button>
+                <div className="pr-5 pb-3 -mt-1" style={{ paddingLeft: 104 }}>
+                  <LateNotes orderNumbers={p.orders} notes={p.staffNotes || []} />
+                </div>
 
                 {/* Expanded remaining schedule */}
                 {isOpen && (
