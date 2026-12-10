@@ -459,6 +459,7 @@ export type Receivable = {
   hasFailed: boolean;        // any charge actually failed (needs a fresh link)
   hasLink: boolean;          // a Stripe link exists for some unpaid payment
   note: string | null;       // latest staff note on any of their orders (e.g. "POSTPONED …")
+  staffNotes: (OrderNote & { orderNumber: string })[]; // every staff note on their orders, newest first
 };
 
 export type ReceivablesResult = {
@@ -541,7 +542,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
         orders: [], primaryOrderId: o.id || "", course: courseFamily(o.order_line_items?.[0]?.name || ""),
         planCount: 0, paidCount: 0, paidAmount: 0, remainingCount: 0, owed: 0,
         dueByCutoff: 0, overdueAmount: 0, nextDue: null, finalDue: null,
-        schedule: [], hasFailed: false, hasLink: false, note: null, _orderTotals: new Map(),
+        schedule: [], hasFailed: false, hasLink: false, note: null, staffNotes: [], _orderTotals: new Map(),
       };
       byCust.set(custId, r);
     }
@@ -593,6 +594,9 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
       const n = p.orders.map((o) => staffNote(notes[o])).filter(Boolean) as OrderNote[];
       n.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       p.note = n[0]?.content ?? null;
+      p.staffNotes = p.orders
+        .flatMap((o) => (notes[o] || []).filter((x) => !/^claude/i.test(x.author)).map((x) => ({ ...x, orderNumber: o })))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
   } catch {
     /* lists still work without notes */

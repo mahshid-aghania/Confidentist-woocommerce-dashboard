@@ -157,3 +157,24 @@ h1, h2, h3, .font-display { font-family: var(--cd-display); letter-spacing: -0.0
 .cd-search:focus-within { background: #fff; border-color: var(--cd-gold); box-shadow: var(--cd-ring); color: var(--cd-ink); }
 .cd-pop { animation: cd-pop 160ms var(--cd-ease) both; transform-origin: top right; }
 @keyframes cd-pop { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* ── Late-payment follow-up notes (components/LateNotes.tsx) ── */
+.cd-latenotes { margin-top: 8px; max-width: 520px; text-align: left; }
+.cd-latenotes-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
+.cd-latenotes-list li { display: flex; gap: 8px; align-items: flex-start; padding: 7px 10px; border-radius: 9px; background: #FBF6EC; border: 1px solid #EFE4CC; }
+.cd-latenotes-ico { color: #B69A68; margin-top: 3px; flex: none; }
+.cd-latenotes-text { margin: 0; font-size: 12.5px; line-height: 1.45; color: #4A3A1C; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cd-latenotes-meta { margin: 2px 0 0; font-size: 11px; color: #8A7E68; }
+.cd-latenotes-actions { display: flex; gap: 10px; align-items: center; }
+.cd-latenotes-add { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #8C6F3E; background: #fff; border: 1px dashed #D9C9A6; border-radius: 999px; padding: 3px 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+.cd-latenotes-add:hover { background: #FBF6EC; border-color: #C5A572; }
+.cd-latenotes-more { font-size: 12px; font-weight: 600; color: #716B61; background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.cd-latenotes-form { margin-top: 4px; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid #E5DFD3; box-shadow: 0 6px 18px -12px rgba(23,23,23,.25); }
+.cd-latenotes-form textarea { width: 100%; resize: vertical; min-height: 54px; font: inherit; font-size: 13px; line-height: 1.45; color: #171717; border: 1px solid #E5DFD3; border-radius: 8px; padding: 8px 10px; background: #FDFCFA; outline: none; }
+.cd-latenotes-form textarea:focus { border-color: #C5A572; box-shadow: 0 0 0 3px rgba(197,165,114,.2); background: #fff; }
+.cd-latenotes-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.cd-latenotes-row select { font: inherit; font-size: 12px; border: 1px solid #E5DFD3; border-radius: 7px; padding: 4px 8px; background: #fff; }
+.cd-latenotes-err { font-size: 12px; color: #A83246; }
+.cd-latenotes-cancel { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #716B61; background: none; border: 0; padding: 6px 8px; cursor: pointer; }
+.cd-latenotes-save { font-size: 12px; font-weight: 700; color: #fff; background: #0C0C0E; border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+.cd-latenotes-save:disabled { opacity: .45; cursor: default; }
