@@ -36,6 +36,7 @@ type UiInst = {
   paidAt: string | null;
   paymentLinkUrl: string | null;
   chargeId?: string | null; // Stripe charge recorded for this payment (Supabase), when known
+  installmentId?: string | null; // order_installments.id (for "Create link")
 };
 
 // ── Design tokens (WCAG 2.2 AA — validated contrast on white/pale backgrounds) ──
@@ -220,11 +221,12 @@ export default async function WcOrderDetail({ params }: { params: Promise<{ id: 
           paidAt: dbPaid ? db!.paidAt : i.paidAt,
           paymentLinkUrl: db?.paymentLinkUrl ?? null,
           chargeId: db?.chargeId ?? null,
+          installmentId: db?.id ?? null,
         };
       })
     : (plan?.installments ?? []).map((i: InstallmentRow) => ({
         sequence: i.sequence, label: i.label, kind: i.kind, dueDate: i.dueDate,
-        amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl, chargeId: i.chargeId ?? null,
+        amount: i.amount, tax: paymentTax(i.amount, facts), status: i.status, paidAt: i.paidAt, paymentLinkUrl: i.paymentLinkUrl, chargeId: i.chargeId ?? null, installmentId: i.id ?? null,
       }));
   if (corr?.payments) {
     // Staff-verified amounts (lib/order-corrections) win over WooCommerce's plan.

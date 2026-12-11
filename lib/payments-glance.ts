@@ -14,6 +14,7 @@ export type GlanceInst = {
   paidAt: string | null;
   chargeId?: string | null;
   paymentLinkUrl?: string | null; // Stripe payment link for this payment, when one exists
+  installmentId?: string | null;  // order_installments.id, so a link can be created from the table
 };
 
 export type GlanceRow = {
@@ -28,6 +29,7 @@ export type GlanceRow = {
   card: string | null;      // "Mastercard ···4286"
   linkUrl: string | null;   // payment link to send, for an unpaid payment
   receiptUrl: string | null; // Stripe receipt, for a paid payment
+  installmentId: string | null; // set on an unpaid payment without a link → "Create link"
 };
 
 const TZ = "America/Toronto";
@@ -72,6 +74,7 @@ export function fromInstallmentRows(rows: InstallmentRow[], orderNumber?: string
       paidAt: c?.paidAt || i.paidAt,
       chargeId: i.chargeId ?? null,
       paymentLinkUrl: i.paymentLinkUrl ?? null,
+      installmentId: c ? null : i.id ?? null,
     };
   });
 }
@@ -127,6 +130,7 @@ export function buildGlance(insts: GlanceInst[], charges: StripeCharge[], today:
       card: charge?.card ?? null,
       linkUrl: !paid && status !== "Cancelled" && status !== "Refunded" ? i.paymentLinkUrl ?? null : null,
       receiptUrl: charge?.receiptUrl ?? null,
+      installmentId: !paid && status !== "Cancelled" && status !== "Refunded" && !i.paymentLinkUrl ? i.installmentId ?? null : null,
     };
   });
 }

@@ -103,7 +103,7 @@ const ORDER_SELECT =
   "customers(first_name,last_name,email,phone)," +
   "order_line_items(name,total)," +
   "order_addresses(type,first_name,last_name,company,address_1,address_2,city,state,postcode,country,phone)," +
-  "order_installments(sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id,raw)";
+  "order_installments(id,sequence,kind,label,wc_payment_id,due_date,amount,status,payment_method,paid_at,stripe_payment_link_url,stripe_payment_link_id,raw)";
 
 type Row = any;
 
@@ -299,6 +299,7 @@ export type InstallmentRow = {
   paidAt: string | null;
   paymentLinkUrl: string | null;
   chargeId?: string | null;  // Stripe charge recorded for this payment, when known
+  id?: string | null;        // order_installments.id
 };
 
 export type OrderInstallmentDetail = {
@@ -338,6 +339,7 @@ export async function getInstallmentDetailByOrderNumber(
       paymentMethod: i.payment_method ?? null,
       paidAt: i.paid_at ?? null,
       paymentLinkUrl: i.stripe_payment_link_url ?? null,
+      id: i.id ?? null,
       chargeId: i.raw?.stripe_charge_id ?? null,
     }));
   return {
