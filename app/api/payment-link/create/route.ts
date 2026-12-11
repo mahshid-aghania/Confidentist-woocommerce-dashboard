@@ -42,6 +42,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `This payment is ${inst.status}; there's nothing to collect.` }, { status: 409 });
   }
   const amount = Number(inst.amount) || 0;
+  // The order page shows WooCommerce's schedule; refuse if the dashboard row disagrees with
+  // the amount staff saw, so a link is never made for a stale figure.
+  const expected = Number(body?.expectedAmount);
+  if (Number.isFinite(expected) && expected > 0 && Math.abs(expected - amount) > 0.01) {
+    return NextResponse.json({ error: `Amounts disagree: the page shows ${money(expected)} but the dashboard record says ${money(amount)}. Ask for the amount to be checked before creating a link.` }, { status: 409 });
+  }
   const cents = Math.round(amount * 100);
   if (cents < 100) return NextResponse.json({ error: "The amount on this payment is too small for a link." }, { status: 409 });
 

@@ -3,6 +3,7 @@
 import type { GlanceRow } from "@/lib/payments-glance";
 import { fmtDay } from "@/lib/payments-glance";
 import CopyLinkButton from "./CopyLinkButton";
+import CreateLinkButton from "./CreateLinkButton";
 
 const INK = "#18181B";
 const SLATE = "#5C6370";
@@ -65,6 +66,8 @@ export default function PaymentsGlanceTable({ rows, compact = false }: { rows: G
                       </a>
                       <CopyLinkButton url={r.linkUrl} />
                     </span>
+                  ) : r.installmentId ? (
+                    <CreateLinkButton installmentId={r.installmentId} amount={r.amount} />
                   ) : r.receiptUrl ? (
                     <a href={r.receiptUrl} target="_blank" rel="noreferrer" style={{ color: INK, fontSize: 12.5, fontWeight: 600, textDecoration: "underline" }}>
                       Receipt ↗
