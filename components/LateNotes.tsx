@@ -14,10 +14,10 @@ function when(iso: string) {
 // Follow-up notes on a late payment (Shiva / Shirin: "called, paying Friday", "postponed", …).
 // Shows the newest notes with who wrote them and when, and an inline "Add note" form. Notes are
 // saved on the order (order_notes), so they also appear on the order page.
-export default function LateNotes({ orderNumbers, notes, compact = false }: { orderNumbers: string[]; notes: StaffNote[]; compact?: boolean }) {
+export default function LateNotes({ orderNumbers, notes, compact = false, alwaysOpen = false }: { orderNumbers: string[]; notes: StaffNote[]; compact?: boolean; alwaysOpen?: boolean }) {
   const router = useRouter();
   const [list, setList] = useState<StaffNote[]>(notes);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(alwaysOpen);
   const [all, setAll] = useState(false);
   const [text, setText] = useState("");
   const [order, setOrder] = useState(orderNumbers[0] || "");
@@ -32,7 +32,7 @@ export default function LateNotes({ orderNumbers, notes, compact = false }: { or
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Couldn't save the note.");
       setList([data.note, ...list]);
-      setText(""); setOpen(false); setAll(false);
+      setText(""); setOpen(alwaysOpen); setAll(false);
       router.refresh();
     } catch (e: any) {
       setErr(e.message || "Couldn't save the note.");
@@ -79,12 +79,12 @@ export default function LateNotes({ orderNumbers, notes, compact = false }: { or
             rows={2}
             maxLength={1000}
             value={text}
-            placeholder="e.g. Called — will pay on Friday"
+            placeholder="Add a follow-up note — e.g. Called, she will pay on Friday"
             aria-label="Note"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) save();
-              if (e.key === "Escape") setOpen(false);
+              if (e.key === "Escape" && !alwaysOpen) setOpen(false);
             }}
           />
           <div className="cd-latenotes-row">
@@ -95,9 +95,11 @@ export default function LateNotes({ orderNumbers, notes, compact = false }: { or
             )}
             {err && <span className="cd-latenotes-err" role="alert">{err}</span>}
             <span className="flex-1" />
-            <button type="button" className="cd-latenotes-cancel" onClick={() => { setOpen(false); setErr(""); }} aria-label="Cancel">
-              <X size={13} aria-hidden="true" /> Cancel
-            </button>
+            {!alwaysOpen && (
+              <button type="button" className="cd-latenotes-cancel" onClick={() => { setOpen(false); setErr(""); }} aria-label="Cancel">
+                <X size={13} aria-hidden="true" /> Cancel
+              </button>
+            )}
             <button type="button" className="cd-latenotes-save" onClick={save} disabled={busy || !text.trim()}>
               {busy ? "Saving…" : "Save note"}
             </button>

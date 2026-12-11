@@ -12,6 +12,7 @@ import { buildGlance, fromInstallmentRows, singlePayment, torontoToday } from "@
 import PaymentsGlanceTable from "@/components/PaymentsGlanceTable";
 import { Wallet } from "lucide-react";
 import OrderNotes from "@/components/OrderNotes";
+import LateNotes from "@/components/LateNotes";
 import { couponText } from "@/lib/order-tax";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
@@ -313,6 +314,18 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   {isOverdue ? `⚠ Overdue by ${plan.overdueDays} day${plan.overdueDays !== 1 ? "s" : ""}` : ""}
                 </span>
               </div>
+
+              {/* Overdue: follow-up notes (Shirin / Shiva) right in the red area */}
+              {isOverdue && (
+                <div className="pt-3 mt-1" style={{ borderTop: "1px solid #F2D3D9" }}>
+                  <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: "#7E2435" }}>Follow-up notes</p>
+                  <LateNotes
+                    orderNumbers={[orderNo]}
+                    notes={notes.filter((n) => !/^claude/i.test(n.author || "")).map((n) => ({ ...n, orderNumber: orderNo }))}
+                    alwaysOpen
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
