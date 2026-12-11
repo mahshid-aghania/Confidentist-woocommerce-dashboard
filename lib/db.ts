@@ -436,6 +436,8 @@ export type RemainingInstallment = {
   withinCutoff: boolean;     // due on/before the cutoff
   hasLink: boolean;          // a Stripe payment link already exists
   orderNumber: string;
+  id: string;                // order_installments.id (for creating a pay link)
+  linkUrl: string | null;    // the Stripe payment link, when one exists
 };
 
 export type Receivable = {
@@ -513,7 +515,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
   // 2) Full installment set for those orders (the complete plans).
   const rows: Row[] = await supaSelect("order_installments", {
     select:
-      "sequence,kind,label,amount,due_date,status,stripe_payment_link_url,order_id," +
+      "id,sequence,kind,label,amount,due_date,status,stripe_payment_link_url,order_id," +
       "orders(id,order_number,customer_id,order_line_items(name)," +
       "customers(first_name,last_name,email,phone))",
     order_id: `in.(${scopedIds.join(",")})`,
@@ -566,6 +568,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
         label: instLabel(i), dueDate: due, amount: amt, status,
         overdue, withinCutoff: !!due && due <= cutoff,
         hasLink: !!i.stripe_payment_link_url, orderNumber,
+        id: String(i.id || ""), linkUrl: i.stripe_payment_link_url || null,
       });
       // largest-balance order → used for the "View order" link
       const tot = (r._orderTotals.get(orderNumber) || 0) + amt;

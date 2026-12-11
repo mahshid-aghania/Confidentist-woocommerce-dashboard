@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import type { Receivable } from "@/lib/db";
 import LateNotes from "@/components/LateNotes";
+import PayLinks from "@/components/PayLinks";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -200,6 +201,7 @@ export default function CollectionsTable({ people }: { people: Receivable[]; tod
                   </div>
                 </button>
                 <div className="pr-5 pb-3 -mt-1" style={{ paddingLeft: 104 }}>
+                  <PayLinks schedule={p.schedule} />
                   <LateNotes orderNumbers={p.orders} notes={p.staffNotes || []} />
                 </div>
 

@@ -178,3 +178,19 @@ h1, h2, h3, .font-display { font-family: var(--cd-display); letter-spacing: -0.0
 .cd-latenotes-cancel { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #716B61; background: none; border: 0; padding: 6px 8px; cursor: pointer; }
 .cd-latenotes-save { font-size: 12px; font-weight: 700; color: #fff; background: #0C0C0E; border: 0; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
 .cd-latenotes-save:disabled { opacity: .45; cursor: default; }
+
+/* ── Overdue Stripe pay links (components/PayLinks.tsx) ── */
+.cd-paylinks { margin-top: 8px; display: grid; gap: 5px; max-width: 620px; text-align: left; }
+.cd-paylink { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; }
+.cd-paylink-what { color: #8A1F35; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd-paylink-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: #171717; background: #fff; border: 1px solid #E5DFD3; border-radius: 999px; padding: 3px 10px; cursor: pointer; transition: background .15s, border-color .15s; }
+.cd-paylink-btn:hover { background: #FAF8F3; border-color: #C5A572; }
+.cd-paylink-new { color: #fff; background: #0C0C0E; border-color: #0C0C0E; }
+.cd-paylink-new:hover { background: #2A2A2E; border-color: #2A2A2E; }
+.cd-paylink-open { display: inline-flex; color: #716B61; padding: 3px; border-radius: 6px; }
+.cd-paylink-open:hover { color: #171717; background: #FAF8F3; }
+.cd-paylink-ask { color: #4A3A1C; font-weight: 600; }
+.cd-paylink-go { font-size: 12px; font-weight: 700; color: #fff; background: #0C0C0E; border: 0; border-radius: 7px; padding: 4px 11px; cursor: pointer; }
+.cd-paylink-go:disabled { opacity: .5; cursor: default; }
+.cd-paylink-cancel { font-size: 12px; font-weight: 600; color: #716B61; background: none; border: 0; cursor: pointer; }
+.cd-paylink-err { color: #A83246; font-size: 12px; flex-basis: 100%; }
