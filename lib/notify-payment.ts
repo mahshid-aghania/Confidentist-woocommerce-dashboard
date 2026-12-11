@@ -6,12 +6,15 @@
 // Uses Resend; a Resend idempotency key per session + kind stops duplicate emails if
 // Stripe delivers the same event twice.
 
+// RULE (same as the website, lib/email/send.ts): new registrations go to the whole team
+// including info@; installment payments go to the team WITHOUT info@confidentist.ca.
 const TEAM_EMAILS = [
   "info@confidentist.ca",
   "admin@confidentist.ca",
   "shirin@confidentist.ca",
   "mahshid@confidentist.ca",
 ];
+const INSTALLMENT_EMAILS = TEAM_EMAILS.filter((e) => e !== "info@confidentist.ca");
 
 export function emailConfigured(): boolean {
   return !!(process.env.RESEND_API_KEY || process.env.RESEND_KEY || process.env.confi);
@@ -78,8 +81,11 @@ export async function notifyPaymentLinkPaid(session: any): Promise<{ team: boole
   ]);
 
   const out = { team: false, receipt: false };
+  // A payment link tied to a plan payment (wc_payment_id like "58476-3", an installment id
+  // or label) is an installment → no copy to info@. Anything else is treated as a registration.
+  const isInstallment = !!(m.wc_payment_id || m.installment_id || m.installment);
   await send(key, `team-${session.id}`, {
-    to: TEAM_EMAILS,
+    to: isInstallment ? INSTALLMENT_EMAILS : TEAM_EMAILS,
     subject: `Payment received: ${name}${order ? ` · #${order}` : ""}${m.installment ? ` · ${m.installment}` : ""} · ${amount}`,
     html: `<p style="font:14px Arial,sans-serif">A payment link was just paid. The dashboard has been updated.</p>${details.html}`,
     text: `A payment link was just paid. The dashboard has been updated.\n\n${details.text}`,
