@@ -63,6 +63,17 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     },
     note: "Shipping credit (Dec 9, 2026): books picked up at the office, so $75 is taken off the final payment ($874.81 → $799.81, still to be paid). Order total $4,999.50; payments 1–4 verified against Stripe.",
   },
+  // Hanna Ometsynska. Payment 2 went through an old link built from the plugin's plan figure,
+  // which counted payment 1's tax ($64.99) a second time: charged $690.70, WooCommerce says $674.45.
+  // Payments 3–5 were corrected to WooCommerce's amounts (Dec 11, 2026) with new Stripe links.
+  "58803": {
+    total: 3353.94,
+    payments: {
+      1: { amount: 639.91, tax: 64.99, paidAt: "2026-09-25" },
+      2: { amount: 690.70, tax: 93.84, paidAt: "2026-11-09" },
+    },
+    note: "Payment 2 was charged $690.70 on Nov 9 — $16.25 more than WooCommerce's $674.45 (the old link counted payment 1's tax twice). Payments 3–5 now match WooCommerce ($674.45, $674.45, $674.43). The $16.25 has not been refunded or credited yet.",
+  },
 };
 
 export const correctionFor = (orderNumber: string | number): OrderCorrection | null =>
