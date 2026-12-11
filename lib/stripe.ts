@@ -14,6 +14,20 @@ export async function stripe(path: string, params: Record<string, string | numbe
   return res.json();
 }
 
+// POST to Stripe (form-encoded). Used only by /api/payment-link/create.
+export async function stripePost(path: string, params: Record<string, string | number>): Promise<any> {
+  if (!SK) return { error: { message: "no STRIPE_SECRET_KEY" } };
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) body.set(k, String(v));
+  const res = await fetch(BASE + path, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${SK}`, "Stripe-Version": "2023-10-16", "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+    cache: "no-store",
+  });
+  return res.json();
+}
+
 export type StripeCharge = {
   id: string;
   amount: number;

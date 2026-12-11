@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Receivable } from "@/lib/db";
 import LateNotes from "@/components/LateNotes";
+import PayLinks from "@/components/PayLinks";
 
 // The overdue "call list": live from Supabase, on top of WC Orders. Collapsed by
 // default; "Review overdue accounts" expands it. Pure server component (<details>), no JS.
@@ -57,6 +58,7 @@ export default function OverdueBanner({ people }: { people: Receivable[] }) {
                   <td>
                     <div className="cd-alert-name">{p.name}</div>
                     <div className="cd-alert-meta">{p.course || "—"}</div>
+                    <PayLinks schedule={p.schedule} />
                     <LateNotes orderNumbers={p.orders} notes={p.staffNotes || []} compact />
                   </td>
                   <td className="r">
