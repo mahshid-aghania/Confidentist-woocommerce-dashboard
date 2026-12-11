@@ -13,6 +13,7 @@ const titles: [string, string, string][] = [
   ["/orders",          "Orders",          "All orders"],
   ["/collections",     "Collections",     "Who owes what, and when"],
   ["/recent-payments", "Recent Payments", "Live from Stripe"],
+  ["/reports",         "Reports",         "Student enrollment summary"],
   ["/settings",        "Settings",        "Sync and configuration"],
   ["/students",        "Students",        ""],
   ["/courses",         "Courses",         ""],
