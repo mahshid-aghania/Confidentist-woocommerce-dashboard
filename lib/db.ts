@@ -6,6 +6,7 @@ import type {
 } from "@/lib/data";
 import { taxFactsFromDb, paymentTax, recordedTax, correctedFacts } from "@/lib/order-tax";
 import { correctionFor } from "@/lib/order-corrections";
+import { isPostponedOrder } from "@/lib/merged-orders";
 
 const num = (v: any) => (v == null || v === "" ? 0 : Number(v));
 
@@ -160,7 +161,7 @@ function mapOrder(o: Row): Order {
       paidInstallments: paidInsts.length,
       installmentAmount: num(nonDeposit[0]?.amount ?? insts[0]?.amount),
       nextDueDate: nextDue?.due_date ? fmtDate(nextDue.due_date) : null,
-      overdueDays: nextDue ? daysOverdue(nextDue.due_date) : 0,
+      overdueDays: nextDue && !isPostponedOrder(o.order_number) ? daysOverdue(nextDue.due_date) : 0,
     };
   }
 
@@ -267,11 +268,13 @@ export async function getOverdueCount(): Promise<number> {
   // pending/failed installment past its due date.
   const today = new Date().toISOString().slice(0, 10);
   const rows: Row[] = await supaSelect("order_installments", {
-    select: "order_id",
+    select: "order_id,orders(order_number)",
     status: "in.(pending,failed)",
     due_date: `lt.${today}`,
   });
-  return new Set((rows || []).map((r) => r.order_id)).size;
+  return new Set(
+    (rows || []).filter((r) => !isPostponedOrder(r.orders?.order_number ?? "")).map((r) => r.order_id),
+  ).size;
 }
 
 export async function getOrders(): Promise<Order[]> {
@@ -470,6 +473,7 @@ export type ReceivablesResult = {
   cutoff: string;
   today: string;
   people: Receivable[];
+  postponed: Receivable[];   // on-hold plans (POSTPONED_ORDERS): not in people or totals
   totals: {
     people: number;
     remainingCount: number;
@@ -511,7 +515,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
     ),
   ];
   if (!scopedIds.length) {
-    return { cutoff, today, people: [], totals: { people: 0, remainingCount: 0, owed: 0, dueByCutoff: 0, overdue: 0, collected: 0 } };
+    return { cutoff, today, people: [], postponed: [], totals: { people: 0, remainingCount: 0, owed: 0, dueByCutoff: 0, overdue: 0, collected: 0 } };
   }
 
   // 2) Full installment set for those orders (the complete plans).
@@ -530,7 +534,8 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
   for (const i of rows || []) {
     const o = i.orders || {};
     const orderNumber = String(o.order_number ?? "");
-    const custId = o.customer_id || o.id || orderNumber;
+    // Postponed plans are grouped apart so they never mix into a person's live balance.
+    const custId = (isPostponedOrder(orderNumber) ? "postponed:" : "") + (o.customer_id || o.id || orderNumber);
     const cust = o.customers || {};
     const name = `${cust.first_name || ""} ${cust.last_name || ""}`.trim() || cust.email || "—";
     const amt = num(i.amount);
@@ -581,7 +586,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
   }
 
   const round2 = (n: number) => Math.round(n * 100) / 100;
-  const people = [...byCust.values()]
+  const everyone = [...byCust.values()]
     .map(({ _orderTotals, ...r }) => ({
       ...r,
       owed: round2(r.owed),
@@ -594,8 +599,8 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
 
   // Staff notes (withdrawn, postponed, …) so every list shows why someone is listed.
   try {
-    const notes = await getNotesByOrderNumbers(people.flatMap((p) => p.orders));
-    for (const p of people as Receivable[]) {
+    const notes = await getNotesByOrderNumbers(everyone.flatMap((p) => p.orders));
+    for (const p of everyone as Receivable[]) {
       const n = p.orders.map((o) => staffNote(notes[o])).filter(Boolean) as OrderNote[];
       n.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
       p.note = n[0]?.content ?? null;
@@ -607,6 +612,10 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
     /* lists still work without notes */
   }
 
+  const isOnHold = (p: Receivable) => p.customerId.startsWith("postponed:");
+  const people = everyone.filter((p) => !isOnHold(p));
+  const postponed = everyone.filter(isOnHold).map((p) => ({ ...p, overdueAmount: 0, schedule: p.schedule.map((s) => ({ ...s, overdue: false })) }));
+
   const totals = {
     people: people.length,
     remainingCount: people.reduce((s, r) => s + r.remainingCount, 0),
@@ -616,7 +625,7 @@ export async function getReceivables(cutoff = "2026-12-31"): Promise<Receivables
     collected: round2(people.reduce((s, r) => s + r.paidAmount, 0)),
   };
 
-  return { cutoff, today, people, totals };
+  return { cutoff, today, people, postponed, totals };
 }
 
 // ── Full student roster (from the customers table — 35k+ rows, DB-paginated) ──

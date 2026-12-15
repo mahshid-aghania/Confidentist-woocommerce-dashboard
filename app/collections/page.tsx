@@ -1,5 +1,5 @@
 import {
-  Users, AlertTriangle, CalendarClock, CheckCircle2, Wallet, TrendingUp, Clock,
+  Users, AlertTriangle, CalendarClock, CheckCircle2, Wallet, TrendingUp, Clock, PauseCircle,
 } from "lucide-react";
 import { getReceivables } from "@/lib/db";
 import CollectionsTable from "@/components/CollectionsTable";
@@ -28,7 +28,8 @@ function daysSince(today: string, due: string) {
 }
 
 export default async function CollectionsPage() {
-  const { people, totals, today } = await getReceivables(CUTOFF);
+  const { people, postponed, totals, today } = await getReceivables(CUTOFF);
+  const postponedOwed = postponed.reduce((s, p) => s + p.owed, 0);
 
   // Monthly expected collections (overdue vs scheduled), from every remaining payment.
   const mMap = new Map<string, { scheduled: number; overdue: number }>();
@@ -206,6 +207,21 @@ export default async function CollectionsPage() {
         <h2 className="text-sm font-semibold text-slate-700 mb-3 px-1">Who owes — {totals.people} people</h2>
         <CollectionsTable people={people} />
       </div>
+
+      {/* ── Postponed (on hold, not counted as overdue) ─────────── */}
+      {postponed.length > 0 && (
+        <div>
+          <div className="flex items-center gap-2 mb-1 px-1">
+            <PauseCircle size={15} style={{ color: "#9A681C" }} />
+            <h2 className="text-sm font-semibold text-slate-700">Postponed — {postponed.length} {postponed.length === 1 ? "person" : "people"}</h2>
+            <span className="ml-auto text-xs text-slate-400">${money(postponedOwed)} on hold</span>
+          </div>
+          <p className="text-xs text-slate-400 mb-3 px-1">
+            Plans staff put on hold. Their unpaid payments are not counted above (not overdue, not in the totals).
+          </p>
+          <CollectionsTable people={postponed} />
+        </div>
+      )}
 
       <p className="text-xs text-slate-400">
         Unpaid = installments marked <b>pending</b> or <b>failed</b> (paid, cancelled, and refunded excluded). Token
