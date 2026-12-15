@@ -17,6 +17,7 @@ export type OrderCorrection = {
   total?: number;                        // what the order really costs (sum of real payments)
   tax?: { rate: number; label: string; totalTax: number };
   payments?: Record<number, PaymentCorrection>; // by installment sequence (1 = deposit)
+  dueDates?: Record<number, string>;     // YYYY-MM-DD by sequence: a staff-agreed new schedule
   note: string;                          // why, shown on the order page
 };
 
@@ -73,6 +74,12 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
       2: { amount: 690.70, tax: 93.84, paidAt: "2026-11-09" },
     },
     note: "Payment 2 was charged $690.70 on Nov 9 — $16.25 more than WooCommerce's $674.45 (the old link counted payment 1's tax twice). Payments 3–5 now match WooCommerce ($674.45, $674.45, $674.43). The $16.25 has not been refunded or credited yet.",
+  },
+  // Rescheduled by staff (Shirin's note, Dec 15, 2026): the course starts Jan 15, 2027,
+  // so payments 2–5 start Jan 3. WooCommerce still has Oct 3 2026 – Jan 3 2027.
+  "58584": {
+    dueDates: { 2: "2027-01-03", 3: "2027-02-03", 4: "2027-03-03", 5: "2027-04-03" },
+    note: "Payment schedule moved (Dec 15, 2026): course starts Jan 15, 2027, so payments 2–5 are due Jan 3, Feb 3, Mar 3 and Apr 3, 2027. Amounts unchanged.",
   },
 };
 

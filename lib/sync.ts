@@ -214,7 +214,7 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
       sequence: seq,
       kind: e.kind,
       label: e.kind === "deposit" ? "Deposit" : `Installment ${seq} of ${total}`,
-      due_date: e.due ? e.due.slice(0, 10) : null,
+      due_date: correctionFor(order.number)?.dueDates?.[seq] ?? (e.due ? e.due.slice(0, 10) : null),
       payment_method: child?.payment_method_title || null,
       // Use the child order's real total — that's what WooCommerce actually charges.
       // The AWCDP schedule's `total` is only the plugin's estimate and runs $6–$19
