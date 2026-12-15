@@ -47,6 +47,15 @@ export const HIDDEN_ORDERS: Record<string, string> = {
   "43909": "Withdrawn — nothing owed",
   "58309": "Internal test order",
 };
+// Postponed plans (staff notes by Shirin, Dec 15, 2026): the student still owes the
+// remaining payments, but they are on hold. Kept out of the red overdue lists and counts
+// and shown on Collections under "Postponed" instead.
+export const POSTPONED_ORDERS: Record<string, string> = {
+  "56524": "Postponed — payments 3–7 on hold; he pays when he comes back",
+  "58476": "Postponed (or terminated) — payments 2–5 on hold",
+};
+export const isPostponedOrder = (n: string | number) => Object.prototype.hasOwnProperty.call(POSTPONED_ORDERS, String(n));
+
 export const isHiddenOrder = (n: string | number) => Object.prototype.hasOwnProperty.call(HIDDEN_ORDERS, String(n));
 
 const byPart = new Map<string, MergeGroup>();
