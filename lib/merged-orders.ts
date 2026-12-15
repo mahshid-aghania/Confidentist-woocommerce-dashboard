@@ -53,6 +53,9 @@ export const HIDDEN_ORDERS: Record<string, string> = {
 export const POSTPONED_ORDERS: Record<string, string> = {
   "56524": "Postponed — payments 3–7 on hold; he pays when he comes back",
   "58476": "Postponed (or terminated) — payments 2–5 on hold",
+  "55097": "Postponed",
+  "57770": "Postponed — moved to another course",
+  "58803": "Course stopped — could not pay; don't contact for now",
 };
 export const isPostponedOrder = (n: string | number) => Object.prototype.hasOwnProperty.call(POSTPONED_ORDERS, String(n));
 
