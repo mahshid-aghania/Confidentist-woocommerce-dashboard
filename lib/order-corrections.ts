@@ -81,6 +81,25 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     dueDates: { 2: "2027-01-03", 3: "2027-02-03", 4: "2027-03-03", 5: "2027-04-03" },
     note: "Payment schedule moved (Dec 15, 2026): course starts Jan 15, 2027, so payments 2–5 are due Jan 3, Feb 3, Mar 3 and Apr 3, 2027. Amounts unchanged.",
   },
+  // Website orders saved with the old fixed schedule (payment 2 = Dec 10, 2026, already past
+  // at registration). Payment 2 was unpaid in Stripe on Dec 17, so the plan moved one month
+  // on. Supabase rows were updated the same day (raw.prev_due_date keeps the old date).
+  "72289": { // AFK Extended, registered Dec 11
+    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10", 6: "2027-05-10", 7: "2027-06-10" },
+    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  },
+  "72494": { // AFK Extended, registered Dec 13
+    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10", 6: "2027-05-10", 7: "2027-06-10" },
+    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  },
+  "72587": { // AFK Comprehensive, registered Dec 14
+    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10" },
+    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  },
+  "72841": { // AFK Comprehensive, registered Dec 16
+    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10" },
+    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  },
 };
 
 export const correctionFor = (orderNumber: string | number): OrderCorrection | null =>
