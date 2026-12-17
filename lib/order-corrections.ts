@@ -126,6 +126,12 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     dueDates: { 2: "2027-01-16", 3: "2027-02-16", 4: "2027-03-16", 5: "2027-04-16" },
     note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 16, 2026; each later payment is due one month after the one before, on day 16 (or the month's last day). Next payment: January 16, 2027. Amounts unchanged.",
   },
+  // WooCommerce order: payment 1 was paid Nov 21, 2026 (Toronto) but Woo dates it Nov 22;
+  // later payments are already on the 21st. Kept here so the Woo sync doesn't undo it.
+  "59069": { // AFK Extended
+    dueDates: { 1: "2026-11-21" },
+    note: "Due date corrected (Dec 17, 2026): payment 1 was paid on November 21, 2026; later payments are due on the 21st of each month. Amounts unchanged.",
+  },
 };
 
 export const correctionFor = (orderNumber: string | number): OrderCorrection | null =>
