@@ -81,24 +81,45 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     dueDates: { 2: "2027-01-03", 3: "2027-02-03", 4: "2027-03-03", 5: "2027-04-03" },
     note: "Payment schedule moved (Dec 15, 2026): course starts Jan 15, 2027, so payments 2–5 are due Jan 3, Feb 3, Mar 3 and Apr 3, 2027. Amounts unchanged.",
   },
-  // Website orders saved with the old fixed schedule (payment 2 = Dec 10, 2026, already past
-  // at registration). Payment 2 was unpaid in Stripe on Dec 17, so the plan moved one month
-  // on. Supabase rows were updated the same day (raw.prev_due_date keeps the old date).
-  "72289": { // AFK Extended, registered Dec 11
-    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10", 6: "2027-05-10", 7: "2027-06-10" },
-    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  // Website plan orders saved with the old fixed schedule (later payments on the 10th of each
+  // month). Re-dated Dec 17, 2026: each unpaid payment is due on the same day of the month as
+  // the first payment (shown first date). Supabase rows were updated the same day
+  // (raw.prev_due_date keeps the old date). Amounts unchanged.
+  "71000": { // AFK Extended, first payment November 12, 2026
+    dueDates: { 3: "2027-01-12", 4: "2027-02-12", 5: "2027-03-12", 6: "2027-04-12", 7: "2027-05-12" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (November 12, 2026). Amounts unchanged.",
   },
-  "72494": { // AFK Extended, registered Dec 13
-    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10", 6: "2027-05-10", 7: "2027-06-10" },
-    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  "71409": { // AFK Extended, first payment December 1, 2026
+    dueDates: { 3: "2027-02-01", 4: "2027-03-01", 5: "2027-04-01", 6: "2027-05-01", 7: "2027-06-01" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 1, 2026). Amounts unchanged.",
   },
-  "72587": { // AFK Comprehensive, registered Dec 14
-    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10" },
-    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  "71418": { // AFK Extended, first payment December 1, 2026
+    dueDates: { 3: "2027-02-01", 4: "2027-03-01", 5: "2027-04-01", 6: "2027-05-01", 7: "2027-06-01" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 1, 2026). Amounts unchanged.",
   },
-  "72841": { // AFK Comprehensive, registered Dec 16
-    dueDates: { 2: "2027-01-10", 3: "2027-02-10", 4: "2027-03-10", 5: "2027-04-10" },
-    note: "Due dates corrected (Dec 17, 2026): the website saved payment 2 as Dec 10, 2026, before this registration (old fixed dates). Payment 2 is due Jan 10, 2027 and each later payment on the 10th of the following month. Amounts unchanged.",
+  "71801": { // AFK Comprehensive, first payment December 5, 2026
+    dueDates: { 3: "2027-02-05", 4: "2027-03-05", 5: "2027-04-05" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 5, 2026). Amounts unchanged.",
+  },
+  "72270": { // AFK Comprehensive, first payment December 11, 2026
+    dueDates: { 3: "2027-02-11", 4: "2027-03-11", 5: "2027-04-11" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 11, 2026). Amounts unchanged.",
+  },
+  "72289": { // AFK Extended, first payment December 11, 2026
+    dueDates: { 2: "2027-01-11", 3: "2027-02-11", 4: "2027-03-11", 5: "2027-04-11", 6: "2027-05-11", 7: "2027-06-11" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 11, 2026). Amounts unchanged.",
+  },
+  "72494": { // AFK Extended, first payment December 14, 2026
+    dueDates: { 2: "2027-01-14", 3: "2027-02-14", 4: "2027-03-14", 5: "2027-04-14", 6: "2027-05-14", 7: "2027-06-14" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 14, 2026). Amounts unchanged.",
+  },
+  "72587": { // AFK Comprehensive, first payment December 15, 2026
+    dueDates: { 2: "2027-01-15", 3: "2027-02-15", 4: "2027-03-15", 5: "2027-04-15" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 15, 2026). Amounts unchanged.",
+  },
+  "72841": { // AFK Comprehensive, first payment December 17, 2026
+    dueDates: { 2: "2027-01-17", 3: "2027-02-17", 4: "2027-03-17", 5: "2027-04-17" },
+    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 17, 2026). Amounts unchanged.",
   },
 };
 
