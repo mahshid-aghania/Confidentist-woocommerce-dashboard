@@ -81,45 +81,50 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
     dueDates: { 2: "2027-01-03", 3: "2027-02-03", 4: "2027-03-03", 5: "2027-04-03" },
     note: "Payment schedule moved (Dec 15, 2026): course starts Jan 15, 2027, so payments 2–5 are due Jan 3, Feb 3, Mar 3 and Apr 3, 2027. Amounts unchanged.",
   },
-  // Website plan orders saved with the old fixed schedule (later payments on the 10th of each
-  // month). Re-dated Dec 17, 2026: each unpaid payment is due on the same day of the month as
-  // the first payment (shown first date). Supabase rows were updated the same day
+  // Website plan orders saved with the old fixed schedule (later payments on the 10th) or with
+  // payment 1 dated in UTC (a day late). Re-dated Dec 17, 2026: every unpaid payment is due on
+  // the day of the month payment 1 was actually made (Toronto time); students who had already
+  // paid payment 2 continue in January. Supabase rows were updated the same day
   // (raw.prev_due_date keeps the old date). Amounts unchanged.
-  "71000": { // AFK Extended, first payment November 12, 2026
+  "71000": { // AFK Extended, payment 1 paid November 12, 2026
     dueDates: { 3: "2027-01-12", 4: "2027-02-12", 5: "2027-03-12", 6: "2027-04-12", 7: "2027-05-12" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (November 12, 2026). Amounts unchanged.",
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on November 12, 2026, so each later payment is due on day 12 of the month (or the month's last day). Next payment: January 12, 2027. Amounts unchanged.",
   },
-  "71409": { // AFK Extended, first payment December 1, 2026
-    dueDates: { 3: "2027-02-01", 4: "2027-03-01", 5: "2027-04-01", 6: "2027-05-01", 7: "2027-06-01" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 1, 2026). Amounts unchanged.",
+  "71409": { // AFK Extended, payment 1 paid November 30, 2026
+    dueDates: { 3: "2027-01-30", 4: "2027-02-28", 5: "2027-03-30", 6: "2027-04-30", 7: "2027-05-30" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on November 30, 2026, so each later payment is due on day 30 of the month (or the month's last day). Next payment: January 30, 2027. Amounts unchanged.",
   },
-  "71418": { // AFK Extended, first payment December 1, 2026
-    dueDates: { 3: "2027-02-01", 4: "2027-03-01", 5: "2027-04-01", 6: "2027-05-01", 7: "2027-06-01" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 1, 2026). Amounts unchanged.",
+  "71418": { // AFK Extended, payment 1 paid December 1, 2026
+    dueDates: { 3: "2027-01-01", 4: "2027-02-01", 5: "2027-03-01", 6: "2027-04-01", 7: "2027-05-01" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 1, 2026, so each later payment is due on day 1 of the month (or the month's last day). Next payment: January 1, 2027. Amounts unchanged.",
   },
-  "71801": { // AFK Comprehensive, first payment December 5, 2026
-    dueDates: { 3: "2027-02-05", 4: "2027-03-05", 5: "2027-04-05" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 5, 2026). Amounts unchanged.",
+  "71801": { // AFK Comprehensive, payment 1 paid December 4, 2026
+    dueDates: { 3: "2027-01-04", 4: "2027-02-04", 5: "2027-03-04" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 4, 2026, so each later payment is due on day 4 of the month (or the month's last day). Next payment: January 4, 2027. Amounts unchanged.",
   },
-  "72270": { // AFK Comprehensive, first payment December 11, 2026
-    dueDates: { 3: "2027-02-11", 4: "2027-03-11", 5: "2027-04-11" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 11, 2026). Amounts unchanged.",
+  "72072": { // AFK Comprehensive, payment 1 paid December 7, 2026
+    dueDates: { 2: "2027-01-07", 3: "2027-02-07", 4: "2027-03-07", 5: "2027-04-07" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 7, 2026, so each later payment is due on day 7 of the month (or the month's last day). Next payment: January 7, 2027. Amounts unchanged.",
   },
-  "72289": { // AFK Extended, first payment December 11, 2026
+  "72270": { // AFK Comprehensive, payment 1 paid December 10, 2026
+    dueDates: { 3: "2027-01-10", 4: "2027-02-10", 5: "2027-03-10" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 10, 2026, so each later payment is due on day 10 of the month (or the month's last day). Next payment: January 10, 2027. Amounts unchanged.",
+  },
+  "72289": { // AFK Extended, payment 1 paid December 11, 2026
     dueDates: { 2: "2027-01-11", 3: "2027-02-11", 4: "2027-03-11", 5: "2027-04-11", 6: "2027-05-11", 7: "2027-06-11" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 11, 2026). Amounts unchanged.",
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 11, 2026, so each later payment is due on day 11 of the month (or the month's last day). Next payment: January 11, 2027. Amounts unchanged.",
   },
-  "72494": { // AFK Extended, first payment December 14, 2026
-    dueDates: { 2: "2027-01-14", 3: "2027-02-14", 4: "2027-03-14", 5: "2027-04-14", 6: "2027-05-14", 7: "2027-06-14" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 14, 2026). Amounts unchanged.",
+  "72494": { // AFK Extended, payment 1 paid December 13, 2026
+    dueDates: { 2: "2027-01-13", 3: "2027-02-13", 4: "2027-03-13", 5: "2027-04-13", 6: "2027-05-13", 7: "2027-06-13" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 13, 2026, so each later payment is due on day 13 of the month (or the month's last day). Next payment: January 13, 2027. Amounts unchanged.",
   },
-  "72587": { // AFK Comprehensive, first payment December 15, 2026
-    dueDates: { 2: "2027-01-15", 3: "2027-02-15", 4: "2027-03-15", 5: "2027-04-15" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 15, 2026). Amounts unchanged.",
+  "72587": { // AFK Comprehensive, payment 1 paid December 14, 2026
+    dueDates: { 2: "2027-01-14", 3: "2027-02-14", 4: "2027-03-14", 5: "2027-04-14" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 14, 2026, so each later payment is due on day 14 of the month (or the month's last day). Next payment: January 14, 2027. Amounts unchanged.",
   },
-  "72841": { // AFK Comprehensive, first payment December 17, 2026
-    dueDates: { 2: "2027-01-17", 3: "2027-02-17", 4: "2027-03-17", 5: "2027-04-17" },
-    note: "Due dates corrected (Dec 17, 2026): the website had fixed the later payments on the 10th of each month. Each unpaid payment is now due on the same day of the month as the first payment (December 17, 2026). Amounts unchanged.",
+  "72841": { // AFK Comprehensive, payment 1 paid December 16, 2026
+    dueDates: { 2: "2027-01-16", 3: "2027-02-16", 4: "2027-03-16", 5: "2027-04-16" },
+    note: "Due dates corrected (Dec 17, 2026): payment 1 was made on December 16, 2026, so each later payment is due on day 16 of the month (or the month's last day). Next payment: January 16, 2027. Amounts unchanged.",
   },
 };
 
