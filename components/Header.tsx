@@ -15,6 +15,7 @@ const titles: [string, string, string][] = [
   ["/collections",     "Collections",     "Who owes what, and when"],
   ["/recent-payments", "Recent Payments", "Live from Stripe"],
   ["/reports",         "Reports",         "Student enrollment summary"],
+  ["/campaigns",       "Campaigns",       "Website pop-up & announcement bar"],
   ["/settings",        "Settings",        "Sync and configuration"],
   ["/students",        "Students",        ""],
   ["/courses",         "Courses",         ""],
