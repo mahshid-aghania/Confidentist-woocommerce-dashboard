@@ -112,8 +112,8 @@ export default function CampaignEditor({ slug, initial, price, siteUrl, tablesRe
             <input type="datetime-local" className={input} style={inputStyle} value={toLocal(c.startsAt)} onChange={(e) => set("startsAt", fromLocal(e.target.value))} /></label>
           <label className="block"><span className="block text-xs font-semibold text-slate-500 mb-1">End (optional)</span>
             <input type="datetime-local" className={input} style={inputStyle} value={toLocal(c.endsAt)} onChange={(e) => set("endsAt", fromLocal(e.target.value))} /></label>
-          <label className="block"><span className="block text-xs font-semibold text-slate-500 mb-1">Hide after closing (hours)</span>
-            <input type="number" min={1} max={720} className={input} style={inputStyle} value={c.frequencyHours} onChange={(e) => set("frequencyHours", Number(e.target.value))} /></label>
+          <label className="block"><span className="block text-xs font-semibold text-slate-500 mb-1">Hide pop-up after closing (hours · 0 = every page load)</span>
+            <input type="number" min={0} max={720} className={input} style={inputStyle} value={c.frequencyHours} onChange={(e) => set("frequencyHours", Number(e.target.value))} /></label>
         </div>
       </div>
 
