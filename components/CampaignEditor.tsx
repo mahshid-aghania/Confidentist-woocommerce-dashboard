@@ -21,15 +21,19 @@ const fromLocal = (v: string) => (v ? new Date(v).toISOString() : null);
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
-// Same markup and stylesheet as the website's pop-up (/_assets/acj-campaign.css).
+// Same markup and stylesheet as the website's pop-up (/_assets/acj-campaign.css, v2).
 function previewDoc(c: CampaignConfig, price: string, siteUrl: string) {
-  const fill = (s: string) => esc(s.split("{price}").join(price));
-  const kick = ["Program", "Cohort", "Package"];
-  const chips = (c.chips || []).map((t, i) => `<span class="cfp-chip"><small>${kick[i] || ""}</small>${esc(t)}</span>`).join("");
+  const fill = (s: string) => esc((s || "").split("{price}").join(price));
+  const words = (c.headline || "").split(" ");
+  const cut = Math.ceil(words.length / 2);
   const parts = fill(c.barText).split(" — ");
-  return `<!DOCTYPE html><html><head><base href="${siteUrl}/"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="${siteUrl}/_assets/acj-campaign.css"><style>body{margin:0;background:#dfe6f0;font-family:Inter,sans-serif}.cfp-overlay{position:absolute;opacity:1;top:42px}.cfp-overlay .cfp-modal{opacity:1;transform:none}.cfp-bar{position:absolute}</style></head><body>
+  const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const xIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const countdown = c.countdown.enabled && c.countdown.verified && c.countdown.at
+    ? `<p class="cfp-count">${esc(c.countdown.label)} — ${esc(new Date(c.countdown.at).toLocaleString("en-CA", { timeZone: "America/Toronto" }))}</p>` : "";
+  return `<!DOCTYPE html><html><head><base href="${siteUrl}/"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap"><link rel="stylesheet" href="${siteUrl}/_assets/acj-campaign.css?v=2"><style>body{margin:0;background:#dfe6f0;font-family:Inter,sans-serif}.cfp-overlay{position:absolute;top:42px}.cfp-bar{position:absolute}</style></head><body>
 ${c.bar ? `<div class="cfp-bar"><span class="cfp-bar-dot"></span><span class="cfp-bar-text"><strong>${parts[0]}</strong>${parts.length > 1 ? `<span class="cfp-long"> — ${parts.slice(1).join(" — ")}</span>` : ""}</span><a class="cfp-bar-cta" href="#">${esc(c.barCta)} →</a><button class="cfp-bar-x">×</button></div>` : ""}
-${c.popup ? `<div class="cfp-overlay cfp-in"><div class="cfp-modal"><button class="cfp-x">×</button><div class="cfp-copy"><span class="cfp-label"><i></i>${esc(c.label)}</span><h2 class="cfp-h">${esc(c.headline)}</h2><p class="cfp-sub">${esc(c.subheadline)}</p><p class="cfp-desc">${esc(c.description)}</p><div class="cfp-price-row"><span class="cfp-price">${esc(price)}</span><span class="cfp-price-meta"><b>CAD + applicable tax</b>${esc(c.priceNote)}</span></div><div class="cfp-actions"><a class="cfp-cta" href="#">${fill(c.ctaLabel)} <span>→</span></a><a class="cfp-link" href="#">${esc(c.secondaryLabel)}</a></div>${c.countdown.enabled && c.countdown.verified && c.countdown.at ? `<p class="cfp-count">${esc(c.countdown.label)} — ${esc(new Date(c.countdown.at).toLocaleString("en-CA", { timeZone: "America/Toronto" }))}</p>` : ""}<p class="cfp-fine">${esc(c.disclaimer)}</p></div><div class="cfp-media"><span class="cfp-grab"></span><img src="${esc(c.image)}" alt=""><div class="cfp-chips">${chips}</div></div></div></div>` : `<p style="padding:80px 24px;text-align:center;color:#555">Pop-up is switched off.</p>`}
+${c.popup ? `<div class="cfp-overlay cfp-in"><div class="cfp-modal"><button class="cfp-x">${xIcon}</button><div class="cfp-copy"><span class="cfp-aurora"></span><span class="cfp-badge cfp-r"><i></i><b>✦</b>${esc(c.label)}</span><h2 class="cfp-h cfp-r"><span>${esc(words.slice(0, cut).join(" "))} </span><span>${esc(words.slice(cut).join(" "))}</span></h2><p class="cfp-sub cfp-r">${esc(c.subheadline)}</p><p class="cfp-desc cfp-r">${esc(c.description)}</p><div class="cfp-price-block cfp-r">${c.priceLabel ? `<span class="cfp-price-label">${esc(c.priceLabel)}</span>` : ""}<div class="cfp-price-line"><span class="cfp-price">${esc(price)}</span><span class="cfp-cur">CAD + tax</span></div><p class="cfp-price-note">${esc(c.priceNote)}</p></div><div class="cfp-actions cfp-r"><a class="cfp-cta" href="#"><span>${fill(c.ctaLabel)}</span><span class="cfp-arrow">${arrow}</span></a><a class="cfp-link" href="#">${esc(c.secondaryLabel)}</a></div><div class="cfp-r">${c.trust ? `<p class="cfp-trust">${esc(c.trust)}</p>` : ""}${countdown}<p class="cfp-fine">${esc(c.disclaimer)}</p></div></div><div class="cfp-media"><span class="cfp-grab"></span><img src="${esc(c.image)}" alt="">${c.cardKicker || c.cardTitle ? `<div class="cfp-glass"><small>${esc(c.cardKicker || "")}</small><strong>${esc(c.cardTitle || "")}</strong></div>` : ""}</div></div></div>` : `<p style="padding:80px 24px;text-align:center;color:#555">Pop-up is switched off.</p>`}
 </body></html>`;
 }
 
@@ -125,7 +129,9 @@ export default function CampaignEditor({ slug, initial, price, siteUrl, tablesRe
             {text("headline", "Main headline")}
             {text("subheadline", "Supporting headline")}
             {text("description", "Description", { area: true })}
-            {text("priceNote", "Price description")}
+            {text("priceLabel", "Line above the price")}
+            {text("priceNote", "Package details under the price")}
+            {text("trust", "Trust statement (under the buttons)")}
             <div className="grid md:grid-cols-2 gap-4">
               {text("ctaLabel", "Main button")}
               {text("ctaHref", "Main button link", { hint: "A page on the site, e.g. /acj-programs/single-enrollment/" })}
@@ -137,8 +143,10 @@ export default function CampaignEditor({ slug, initial, price, siteUrl, tablesRe
               {text("image", "Image", { hint: "Path on the website, e.g. /images/campaigns/acj-single-enrollment.jpg" })}
               {text("imageAlt", "Image description (for screen readers)")}
             </div>
-            <label className="block"><span className="block text-xs font-semibold text-slate-500 mb-1">Image cards (up to 3, one per line)</span>
-              <textarea className={input} style={inputStyle} rows={3} value={(c.chips || []).join("\n")} onChange={(e) => set("chips", e.target.value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 3))} /></label>
+            <div className="grid md:grid-cols-2 gap-4">
+              {text("cardKicker", "Glass card — small line")}
+              {text("cardTitle", "Glass card — title")}
+            </div>
             {text("barText", "Announcement bar text")}
             {text("barCta", "Announcement bar button")}
 
