@@ -7,6 +7,7 @@ import GlobalSearch from "./GlobalSearch";
 
 // Longest matching prefix wins, so /orders/123 gets "Order details".
 const titles: [string, string, string][] = [
+  ["/schedule",       "Course Schedule", "All courses, classes and mock exams"],
   ["/wc-orders/",      "Order details",   "Payments, schedule and notes"],
   ["/wc-orders",       "WC Orders",       "Order management · website and WooCommerce"],
   ["/orders/",         "Order details",   "Payments, schedule and notes"],
