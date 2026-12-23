@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Store, Settings, GraduationCap, LogOut, Wallet, Zap, FileBarChart } from "lucide-react";
+import { CalendarDays, Store, Settings, GraduationCap, LogOut, Wallet, Zap, FileBarChart } from "lucide-react";
 import s from "./Sidebar.module.css";
 
 const nav = [
+  { label: "Course Schedule", href: "/schedule",        icon: CalendarDays },
   { label: "WC Orders",       href: "/wc-orders",       icon: Store },
   { label: "Collections",     href: "/collections",     icon: Wallet },
   { label: "Recent Payments", href: "/recent-payments", icon: Zap },

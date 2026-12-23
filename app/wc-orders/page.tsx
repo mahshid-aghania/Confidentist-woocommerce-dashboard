@@ -9,6 +9,8 @@ import WcOrdersClient from "./WcOrdersClient";
 import { mergedInto, mergeGroupOf, mergedName, MERGE_GROUPS, HIDDEN_ORDERS, isHiddenOrder } from "@/lib/merged-orders";
 import OverdueBanner from "./OverdueBanner";
 import OrdersOverview from "./OrdersOverview";
+import CourseSchedule from "@/components/schedule/CourseSchedule";
+import { loadSchedule } from "@/lib/schedule/source";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +35,10 @@ export default async function WcOrdersPage({
 
   const month = one(sp.month) || ""; // "YYYY-MM" or ""
   const customerRaw = one(sp.customer) || ""; // numeric id or free text (name/email)
+
+  // The Course Schedule opens the dashboard (first page, no search), loaded alongside the orders.
+  const showSchedule = page === 1 && !month && !customerRaw.trim();
+  const schedulePromise = showSchedule ? loadSchedule() : null;
 
   const q: OrdersQuery = {
     page,
@@ -150,8 +156,15 @@ export default async function WcOrdersPage({
     );
   }
 
+  const schedule = schedulePromise ? await schedulePromise : null;
+
   return (
     <>
+      {schedule && (
+        <div className="cd-page" style={{ paddingBottom: 0 }}>
+          <CourseSchedule data={schedule} variant="compact" />
+        </div>
+      )}
       <div className="cd-page">
         <OrdersOverview
           total={result!.total}
