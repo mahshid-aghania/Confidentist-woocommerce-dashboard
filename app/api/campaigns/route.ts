@@ -20,7 +20,7 @@ function clean(input: Record<string, unknown>) {
     if (v === undefined) continue;
     if (k === "active" || k === "popup" || k === "bar") { if (typeof v === "boolean") out[k] = v; }
     else if (k === "startsAt" || k === "endsAt") { const d = date(v); if (d !== undefined) out[k] = d; }
-    else if (k === "frequencyHours") { const n = Math.round(Number(v)); if (n >= 1 && n <= 720) out[k] = n; }
+    else if (k === "frequencyHours") { const n = Math.round(Number(v)); if (n >= 0 && n <= 720) out[k] = n; /* 0 = every page load */ }
     else if (k === "chips") { if (Array.isArray(v)) out[k] = v.map(str).filter(Boolean).slice(0, 3); }
     else if (k === "ctaHref" || k === "secondaryHref" || k === "image") { const h = href(v); if (h) out[k] = h; }
     else if (k === "countdown") {

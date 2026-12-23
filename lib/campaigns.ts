@@ -9,7 +9,8 @@ export const SITE_URL = process.env.SITE_URL || "https://www.confidentist.ca";
 export type CampaignConfig = {
   slug: string; name: string; active: boolean; popup: boolean; bar: boolean;
   startsAt: string | null; endsAt: string | null; product: string;
-  label: string; headline: string; subheadline: string; description: string; priceNote: string;
+  label: string; headline: string; subheadline: string; description: string; priceLabel: string; priceNote: string;
+  trust: string; cardKicker: string; cardTitle: string;
   ctaLabel: string; ctaHref: string; secondaryLabel: string; secondaryHref: string; disclaimer: string;
   image: string; imageAlt: string; chips: string[]; barText: string; barCta: string; frequencyHours: number;
   countdown: { enabled: boolean; verified: boolean; at: string | null; label: string };
@@ -17,7 +18,7 @@ export type CampaignConfig = {
 
 export const EDITABLE: (keyof CampaignConfig)[] = [
   "name", "active", "popup", "bar", "startsAt", "endsAt", "label", "headline", "subheadline", "description",
-  "priceNote", "ctaLabel", "ctaHref", "secondaryLabel", "secondaryHref", "disclaimer", "image", "imageAlt",
+  "priceLabel", "priceNote", "trust", "cardKicker", "cardTitle", "ctaLabel", "ctaHref", "secondaryLabel", "secondaryHref", "disclaimer", "image", "imageAlt",
   "chips", "barText", "barCta", "frequencyHours", "countdown",
 ];
 
