@@ -18,6 +18,7 @@ export type OrderCorrection = {
   tax?: { rate: number; label: string; totalTax: number };
   payments?: Record<number, PaymentCorrection>; // by installment sequence (1 = deposit)
   dueDates?: Record<number, string>;     // YYYY-MM-DD by sequence: a staff-agreed new schedule
+  dueAmounts?: Record<number, number>;   // by sequence: a staff-agreed amount for a payment not yet made
   note: string;                          // why, shown on the order page
 };
 
@@ -74,6 +75,18 @@ export const ORDER_CORRECTIONS: Record<string, OrderCorrection> = {
       2: { amount: 690.70, tax: 93.84, paidAt: "2026-11-09" },
     },
     note: "Payment 2 was charged $690.70 on Nov 9 — $16.25 more than WooCommerce's $674.45 (the old link counted payment 1's tax twice). Payments 3–5 now match WooCommerce ($674.45, $674.45, $674.43). The $16.25 has not been refunded or credited yet.",
+  },
+  // ADAT Comprehensive 2026 plan. Payments 2–3 went through old links built from the plugin's "Future payments"
+  // figure ($3,159.21 ÷ 3), which counted the deposit's $176.76 HST a second time: charged
+  // $1,053.05 each, WooCommerce says $994.15. The $117.80 overpaid is taken off the final payment.
+  "58885": {
+    payments: {
+      1: { amount: 1536.42, tax: 176.76, paidAt: "2026-10-01" },
+      2: { amount: 1053.05, tax: 114.37, paidAt: "2026-11-06" },
+      3: { amount: 1053.05, tax: 114.37, paidAt: "2026-11-30" },
+    },
+    dueAmounts: { 4: 876.35 },
+    note: "Payment check (Dec 31, 2026): payments 2 and 3 were charged $1,053.05 each — $58.90 more than WooCommerce's $994.15 (the old links counted the deposit's HST twice), $117.80 overpaid in all. The final payment (Jan 1, 2027) is $876.35 ($994.15 − $117.80), so the total stays $4,518.87. The old $1,053.11 link was deactivated and a new one-time link made.",
   },
   // Rescheduled by staff (Shirin's note, Dec 15, 2026): the course starts Jan 15, 2027,
   // so payments 2–5 start Jan 3. WooCommerce still has Oct 3 2026 – Jan 3 2027.

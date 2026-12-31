@@ -220,7 +220,9 @@ export async function syncOrder(idOrNumber: number | string): Promise<SyncResult
       // The AWCDP schedule's `total` is only the plugin's estimate and runs $6–$19
       // high on orders with shipping, which made Stripe payment links overcharge.
       // A staff-verified correction (lib/order-corrections) wins: it is what Stripe charged.
-      amount: fix ? fix.amount : child && child.total != null && child.total !== "" ? num(child.total) : e.amount,
+      amount: fix ? fix.amount
+        : correctionFor(order.number)?.dueAmounts?.[seq]
+        ?? (child && child.total != null && child.total !== "" ? num(child.total) : e.amount),
       currency: order.currency || "CAD",
       status: finalStatus,
     };
