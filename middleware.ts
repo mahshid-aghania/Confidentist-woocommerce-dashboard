@@ -6,11 +6,12 @@ import { authConfigured, readSession, legacyAdminToken, SESSION_COOKIE, LEGACY_C
 //   /api/sync          → SYNC_SECRET header (cron / server-to-server)
 //   /api/stripe-webhook → Stripe signature (STRIPE_WEBHOOK_SECRET)
 //   /api/wc-webhook     → WooCommerce signature (WC_WEBHOOK_SECRET)
+//   /api/cron/payment-reminders → CRON_SECRET (Vercel Cron); sends each reminder once only
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
 
-const PUBLIC_API = ["/api/sync", "/api/stripe-webhook", "/api/wc-webhook"];
+const PUBLIC_API = ["/api/sync", "/api/stripe-webhook", "/api/wc-webhook", "/api/cron/payment-reminders"];
 const PUBLIC_PAGES = ["/login", "/api/auth/login"];
 
 export async function middleware(req: NextRequest) {
